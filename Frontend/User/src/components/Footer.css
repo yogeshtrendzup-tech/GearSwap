@@ -8,8 +8,23 @@
   --footer-border: rgba(245, 243, 239, 0.12);
 }
 
+/* ================= FOOTER MAIN ================= */
+
 .footer {
-  width: 100;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  padding: 0 7%;
+  overflow: hidden;
+}
+/* ================= FOOTER MAIN ================= */
+
+.footer {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--footer-bg);
   color: var(--footer-text);
   padding: 0 7%;
@@ -19,12 +34,19 @@
 /* ================= NEWSLETTER ================= */
 
 .footer-newsletter {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 30px;
   padding: 45px 0;
   border-bottom: 1px solid var(--footer-border);
+  box-sizing: border-box;
+}
+
+.newsletter-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .newsletter-content h2 {
@@ -42,61 +64,27 @@
 
 .newsletter-form {
   display: flex;
-  width: 450px;
-  max-width: 100%;
+  flex: 0 1 450px;
+  min-width: 0;
   padding: 5px;
   background: #f5f3ef;
   border-radius: 10px;
-  transition: 0.3s ease;
-}
-
-.newsletter-form:focus-within {
-  box-shadow: 0 0 0 3px rgba(255, 201, 0, 0.25);
-}
-
-.newsletter-form input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  padding: 12px;
-  font-size: 13px;
-  background: transparent;
-  color: #08090b;
-}
-
-.newsletter-form input::placeholder {
-  color: #71717a;
-}
-
-.newsletter-form button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 18px;
-  background: #ffc900;
-  color: #08090b;
-  border: none;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.newsletter-form button:hover {
-  background: #f5f3ef;
-  transform: translateY(-2px);
+  box-sizing: border-box;
 }
 
 /* ================= FOOTER GRID ================= */
 
 .footer-main {
+  width: 100%;
   display: grid;
   grid-template-columns: 1.5fr 1fr 1.1fr 1fr 1.3fr;
   gap: 35px;
   padding: 55px 0;
+  box-sizing: border-box;
+}
+
+.footer-main > * {
+  min-width: 0;
 }
 
 /* ================= BRAND ================= */
