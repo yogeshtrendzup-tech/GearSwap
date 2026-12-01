@@ -1,0 +1,376 @@
+/* ================= COLOR THEME ================= */
+
+:root {
+  --bg-color: #08090b;
+  --text-color: #f5f3ef;
+  --accent-color: #ffc900;
+  --border-color: rgba(245, 243, 239, 0.12);
+}
+
+
+/* ================= NAVBAR ================= */
+
+.navbar {
+  width: 100%; 
+  /* background: var(--bg-color); */
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+}
+
+.navbar-container {
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 0 5%;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+
+/* ================= LOGO ================= */
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  text-decoration: none;
+  color: var(--text-color);
+
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.logo-car-icon {
+  flex-shrink: 0;
+}
+
+.logo-accent {
+  color: var(--accent-color);
+}
+
+
+/* ================= NAVIGATION ================= */
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 6px;
+
+  margin-right: auto;
+  margin-left: 36px;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--bg-color);
+
+  font-size: 15px;
+  font-weight: 600;
+
+  position: relative;
+  height: 100%;
+  padding: 0 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  white-space: nowrap;
+  perspective: 700px;
+}
+
+
+/* ================= FLIP ANIMATION ================= */
+
+.nav-flip {
+  display: inline-grid;
+  transform-style: preserve-3d;
+
+  transition: transform 0.65s cubic-bezier(
+    0.2,
+    0.7,
+    0.3,
+    1
+  );
+}
+
+.nav-flip-front,
+.nav-flip-back {
+  grid-area: 1 / 1;
+  display: block;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.nav-flip-front {
+  color: var(--text-color);
+}
+
+.nav-flip-back {
+  color: var(--accent-color);
+  transform: rotateX(-90deg) translateZ(1em);
+}
+
+/* Only Flip Animation */
+
+.nav-link:hover .nav-flip,
+.nav-link:focus-visible .nav-flip {
+  transform: rotateX(90deg);
+}
+
+/* Active Link */
+
+.nav-link.active-link .nav-flip-front {
+  color: var(--accent-color);
+}
+
+
+/* ================= LOGIN BUTTON ================= */
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.auth-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.register-btn {
+  text-decoration: none;
+
+  padding: 11px 25px;
+  border-radius: 6px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  background: var(--accent-color);
+  color: var(--bg-color);
+
+  perspective: 600px;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Login Flip */
+
+.login-flip {
+  display: grid;
+  line-height: 20px;
+
+  transform-style: preserve-3d;
+
+  transition: transform 0.65s cubic-bezier(
+    0.2,
+    0.7,
+    0.3,
+    1
+  );
+}
+
+.login-flip span {
+  grid-area: 1 / 1;
+  display: block;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.login-flip span:last-child {
+  color: var(--bg-color);
+  transform: rotateX(-90deg) translateZ(10px);
+}
+
+/* Only Flip Animation */
+
+.register-btn:hover .login-flip,
+.register-btn:focus-visible .login-flip {
+  transform: rotateX(90deg);
+}
+
+
+/* ================= MOBILE ELEMENTS ================= */
+
+.menu-toggle,
+.mobile-auth {
+  display: none;
+}
+
+
+/* ================= TABLET ================= */
+
+@media (max-width: 1120px) {
+
+  .navbar-container {
+    padding: 0 3%;
+    gap: 12px;
+  }
+
+  .navbar-logo {
+    font-size: 22px;
+  }
+
+  .nav-links {
+    margin-left: 12px;
+    gap: 2px;
+  }
+
+  .nav-link {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+
+  .navbar-right {
+    gap: 12px;
+  }
+
+  .register-btn {
+    padding: 10px 18px;
+  }
+}
+
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 820px) {
+
+  .navbar {
+    position: absolute;
+  
+    background: var(--bg-color);
+    /* opacity: 0.75; */
+  }
+
+  .navbar-container {
+    padding: 0 5%;
+    
+    height: 68px;
+  }
+
+  /* Hide Desktop Login */
+
+  .auth-buttons {
+    display: none;
+  }
+
+  /* Mobile Menu Button */
+
+  .menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+
+    color: var(--text-color);
+    cursor: pointer;
+    padding: 5px;
+  }
+
+  /* Mobile Navigation */
+
+  .nav-links {
+    display: none;
+
+    position: absolute;
+    top: 100%;
+    left: 0;
+
+    width: 100%;
+    height: auto;
+
+    margin: 0;
+
+    background: var(--bg-color);
+
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 0;
+    padding: 15px 5% 25px;
+
+    border-top: 1px solid var(--border-color);
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+  .nav-link {
+    height: auto;
+    padding: 16px 10px;
+
+    justify-content: flex-start;
+
+    border-bottom: 1px solid var(--border-color);
+    perspective: 700px;
+  }
+
+  /* Keep Flip Animation on Mobile */
+
+  .nav-flip-back {
+    display: block;
+  }
+
+  .nav-link.active-link {
+    background: transparent;
+  }
+
+  /* Mobile Login */
+
+  .mobile-auth {
+    display: flex;
+    margin-top: 20px;
+  }
+
+  .mobile-login {
+    width: 100%;
+    text-align: center;
+
+    padding: 13px;
+
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+
+    color: var(--bg-color);
+    background: var(--accent-color);
+
+    border-radius: 6px;
+  }
+}
+
+
+/* ================= SMALL MOBILE ================= */
+
+@media (max-width: 480px) {
+
+  .navbar-logo {
+    font-size: 23px;
+  }
+
+  .navbar-container {
+    height: 65px;
+  }
+
+  .nav-link {
+    font-size: 14px;
+  }
+
+}

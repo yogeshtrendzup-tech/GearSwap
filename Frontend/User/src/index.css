@@ -1,0 +1,17 @@
+:root {
+  --font-heading: 'Boldonse', sans-serif;
+  --font-body: 'Shantell Sans', cursive, sans-serif;
+  font-family: var(--font-body);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+h1, h2, h3, h4, h5, h6, .heading {
+  font-family: var(--font-heading);
+  font-weight: 400; /* Vina Sans only comes in weight 400 and is naturally bold/heavy */
+  letter-spacing: 0.02em;
+}

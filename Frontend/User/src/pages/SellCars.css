@@ -1,0 +1,748 @@
+.sell-car-page {
+  min-height: 100vh;
+  background: var(--bg-color, #f5f8ff);
+  color: var(--text-color, #17233c);
+}
+
+/* HERO */
+
+
+/* =========================================
+   SELL HERO SECTION
+========================================= */
+
+.sell-hero {
+  min-height: 350px;
+  padding: 115px 5% 45px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 11, 0.95),
+      rgba(8, 9, 11, 0.72)
+    ),
+    url("../assets/sellCars.jpg") center/cover no-repeat;
+  color: #f5f3ef;
+  overflow: hidden;
+}
+
+.sell-hero-content {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sell-hero-text {
+  max-width: 650px;
+}
+
+/* BADGE */
+
+.sell-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 201, 0, 0.4);
+  border-radius: 30px;
+  background: rgba(255, 201, 0, 0.1);
+  color: #ffc900;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+/* HEADING */
+
+.sell-hero h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 800;
+  color: #f5f3ef;
+}
+
+.sell-hero h1 span {
+  color: #ffc900;
+}
+
+/* DESCRIPTION */
+
+.sell-hero p {
+  max-width: 580px;
+  margin: 18px 0;
+  color: rgba(245, 243, 239, 0.78);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* BENEFITS */
+
+.sell-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.sell-benefits div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #f5f3ef;
+}
+
+.sell-benefits svg {
+  color: #ffc900;
+}
+
+/* HERO CAR */
+
+.sell-hero-car {
+  width: 310px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(245, 243, 239, 0.06);
+  border: 1px solid rgba(255, 201, 0, 0.2);
+  display: grid;
+  place-items: center;
+  color: #ffc900;
+  transform: rotate(-5deg);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .sell-hero {
+    min-height: 320px;
+    padding: 90px 5% 40px;
+  }
+
+  .sell-hero h1 {
+    font-size: 36px;
+  }
+
+  .sell-hero p {
+    font-size: 14px;
+  }
+
+  .sell-benefits {
+    gap: 12px;
+  }
+
+  .sell-benefits div {
+    font-size: 12px;
+  }
+
+  .sell-hero-car {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .sell-hero h1 {
+    font-size: 30px;
+  }
+
+  .sell-badge {
+    font-size: 12px;
+  }
+
+  .sell-benefits {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+
+/* ================= MAIN ================= */
+
+.sell-main {
+  width: min(1050px, 92%);
+  margin: 30px auto 0px auto ;
+}
+
+/* ================= PROGRESS ================= */
+
+.sell-progress {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.sell-progress::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: rgba(8, 9, 11, 0.2);
+  z-index: 0;
+}
+
+.progress-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(8, 9, 11, 0.5);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  transition: 0.3s ease;
+}
+
+.progress-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f5f3ef;
+  border: 2px solid rgba(8, 9, 11, 0.2);
+  color: #08090b;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+/* ACTIVE & COMPLETED */
+
+.progress-step.active .progress-circle,
+.progress-step.completed .progress-circle {
+  background: #ffc900;
+  border-color: #ffc900;
+  color: #08090b;
+}
+
+.progress-step.active span,
+.progress-step.completed span {
+  color: #08090b;
+  font-weight: 700;
+}
+
+/* ACTIVE STEP */
+
+.progress-step.active .progress-circle {
+  box-shadow: 0 0 0 4px rgba(255, 201, 0, 0.2);
+}
+
+/* HOVER */
+
+.progress-step:hover .progress-circle {
+  border-color: #ffc900;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 600px) {
+  .sell-main {
+    width: 94%;
+    margin: 25px auto 50px;
+  }
+
+  .sell-progress {
+    gap: 8px;
+  }
+
+  .progress-step {
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .progress-circle {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .sell-progress::before {
+    top: 15px;
+    left: 9%;
+    right: 9%;
+  }
+}
+
+@media (max-width: 400px) {
+  .progress-step {
+    font-size: 9px;
+  }
+
+  .progress-circle {
+    width: 27px;
+    height: 27px;
+  }
+
+  .sell-progress::before {
+    top: 13px;
+  }
+}
+
+/* ================= SELL FORM ================= */
+
+.sell-form {
+  background: #f5f3ef;
+  color: #08090b;
+  border: 1px solid rgba(8, 9, 11, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(8, 9, 11, 0.08);
+  overflow: hidden;
+}
+
+.sell-step {
+  padding: 32px;
+}
+
+/* ================= STEP HEADING ================= */
+
+.step-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(8, 9, 11, 0.12);
+  margin-bottom: 28px;
+}
+
+.step-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 201, 0, 0.2);
+  color: #08090b;
+}
+
+.step-heading h2 {
+  font-size: 23px;
+  margin-bottom: 5px;
+  color: #08090b;
+}
+
+.step-heading p {
+  color: rgba(8, 9, 11, 0.6);
+  font-size: 13px;
+}
+
+/* ================= FORM GRID ================= */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 21px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 650;
+  color: #08090b;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid rgba(8, 9, 11, 0.18);
+  border-radius: 9px;
+  outline: none;
+  background: #f5f3ef;
+  color: #08090b;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.form-group input::placeholder {
+  color: rgba(8, 9, 11, 0.45);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #ffc900;
+  box-shadow: 0 0 0 3px rgba(255, 201, 0, 0.2);
+}
+
+/* ================= PRICE ================= */
+
+.price-card {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 28px;
+  border: 1px solid rgba(8, 9, 11, 0.14);
+  border-radius: 15px;
+  background: #f5f3ef;
+}
+
+.price-card > label:first-child {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #08090b;
+}
+
+.price-input {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 2px solid #ffc900;
+  border-radius: 10px;
+  padding: 0 14px;
+  background: #f5f3ef;
+}
+
+.price-input svg {
+  color: #08090b;
+}
+
+.price-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 16px 0;
+  font-size: 20px;
+  font-weight: 650;
+  background: transparent;
+  color: #08090b;
+}
+
+.price-hint {
+  color: rgba(8, 9, 11, 0.58);
+  font-size: 12px;
+  margin: 8px 0 22px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #08090b;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  width: 17px;
+  height: 17px;
+  accent-color: #ffc900;
+}
+
+/* ================= UPLOAD ================= */
+
+.upload-box {
+  min-height: 230px;
+  border: 2px dashed rgba(8, 9, 11, 0.3);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s;
+  color: rgba(8, 9, 11, 0.65);
+  background: rgba(8, 9, 11, 0.02);
+}
+
+.upload-box:hover {
+  border-color: #ffc900;
+  background: rgba(255, 201, 0, 0.1);
+  color: #08090b;
+}
+
+.upload-box svg {
+  color: #08090b;
+  margin-bottom: 12px;
+}
+
+.upload-box h3 {
+  color: #08090b;
+  margin-bottom: 6px;
+}
+
+.upload-box p {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.upload-box span {
+  font-size: 11px;
+  color: rgba(8, 9, 11, 0.55);
+}
+
+.upload-box input {
+  display: none;
+}
+
+/* ================= IMAGE PREVIEW ================= */
+
+.image-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.image-preview {
+  height: 130px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(8, 9, 11, 0.08);
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-preview button {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 27px;
+  height: 27px;
+  border: none;
+  border-radius: 50%;
+  background: #08090b;
+  color: #f5f3ef;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.image-preview button:hover {
+  background: #ffc900;
+  color: #08090b;
+}
+
+/* ================= PHOTO TIPS ================= */
+
+.photo-tips {
+  margin-top: 25px;
+  padding: 18px;
+  border-radius: 10px;
+  background: rgba(255, 201, 0, 0.13);
+  color: rgba(8, 9, 11, 0.75);
+  border: 1px solid rgba(255, 201, 0, 0.35);
+}
+
+.photo-tips strong {
+  color: #08090b;
+}
+
+.photo-tips ul {
+  margin: 10px 0 0 18px;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+/* ================= SUMMARY ================= */
+
+.listing-summary {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid rgba(8, 9, 11, 0.14);
+  border-radius: 13px;
+  background: #f5f3ef;
+}
+
+.listing-summary h3 {
+  margin-bottom: 15px;
+  color: #08090b;
+}
+
+.summary-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.summary-content img,
+.summary-placeholder {
+  width: 130px;
+  height: 90px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: rgba(8, 9, 11, 0.08);
+}
+
+.summary-placeholder {
+  display: grid;
+  place-items: center;
+  color: rgba(8, 9, 11, 0.5);
+}
+
+.summary-content h4 {
+  margin-bottom: 7px;
+  color: #08090b;
+}
+
+.summary-content p {
+  color: rgba(8, 9, 11, 0.6);
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+
+.summary-content strong {
+  color: #08090b;
+  background: #ffc900;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 18px;
+}
+
+/* ================= TERMS ================= */
+
+.terms-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 15px;
+  background: rgba(8, 9, 11, 0.04);
+  border-radius: 9px;
+}
+
+.terms-box input {
+  margin-top: 3px;
+  accent-color: #ffc900;
+}
+
+.terms-box p {
+  font-size: 12px;
+  color: rgba(8, 9, 11, 0.65);
+  line-height: 1.5;
+}
+
+/* ================= ACTIONS ================= */
+
+.sell-form-actions {
+  padding: 18px 32px;
+  border-top: 1px solid rgba(8, 9, 11, 0.12);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f5f3ef;
+}
+
+.previous-btn,
+.next-btn,
+.submit-listing-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 23px;
+  border-radius: 9px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.previous-btn {
+  border: 1px solid rgba(8, 9, 11, 0.2);
+  background: transparent;
+  color: #08090b;
+}
+
+.previous-btn:hover {
+  background: #08090b;
+  color: #f5f3ef;
+}
+
+.next-btn,
+.submit-listing-btn {
+  margin-left: auto;
+  border: 1px solid #ffc900;
+  background: #ffc900;
+  color: #08090b;
+}
+
+.next-btn:hover,
+.submit-listing-btn:hover {
+  background: #08090b;
+  border-color: #08090b;
+  color: #ffc900;
+  transform: translateY(-1px);
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+  .sell-step {
+    padding: 24px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .image-preview-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .sell-form-actions {
+    padding: 16px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sell-step {
+    padding: 18px;
+  }
+
+  .step-heading h2 {
+    font-size: 19px;
+  }
+
+  .step-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .price-card {
+    padding: 18px;
+  }
+
+  .image-preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sell-form-actions {
+    padding: 14px 18px;
+  }
+
+  .previous-btn,
+  .next-btn,
+  .submit-listing-btn {
+    padding: 11px 15px;
+    font-size: 13px;
+  }
+}
+
+
+
+
+

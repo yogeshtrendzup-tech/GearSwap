@@ -1,0 +1,967 @@
+
+/* =========================================
+   HERO SECTION
+========================================= */
+/* =========================================
+   THEME VARIABLES
+========================================= */
+:root {
+  --bg-dark: #08090b;
+  --text-primary: #f5f3ef;
+  --text-secondary: rgba(245, 243, 239, 0.82);
+  --accent-color: #ffc900;
+  --accent-hover: #e6b500;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+.about-hero {
+  position: relative;
+  min-height: 80vh;
+  padding: 92px 7% 65px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 35px;
+  background-color: var(--bg-dark); /* Fallback while video loads */
+  overflow: hidden;
+}
+
+/* Background Video */
+.about-hero-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* Dark Gradient Overlay so #f5f3ef text pops over the video */
+.about-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 9, 11, 0.88) 0%,
+    rgba(8, 9, 11, 0.65) 55%,
+    rgba(8, 9, 11, 0.45) 100%
+  );
+  z-index: 2;
+}
+
+/* Foreground Content */
+.about-hero-content {
+  position: relative;
+  z-index: 3;
+  max-width: 580px;
+}
+
+.about-label,
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-color);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.about-hero h1 {
+  font-size: clamp(35px, 4.5vw, 55px);
+  line-height: 1.15;
+  font-weight: 850;
+  margin: 18px 0;
+  color: var(--text-primary);
+}
+
+.about-hero h1 span,
+.section-heading h2 span,
+.story-content h2 span,
+.mission-card h2 span,
+.about-cta h2 span {
+  color: var(--accent-color);
+}
+
+.about-hero-content > p {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  font-size: 15px;
+  max-width: 530px;
+}
+
+.about-hero-buttons,
+.about-cta-buttons {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.about-primary-btn,
+.about-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 21px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.about-primary-btn {
+  background: var(--accent-color);
+  color: var(--bg-dark); /* Dark text for clean contrast on yellow */
+}
+
+.about-primary-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.about-secondary-btn {
+  border: 1px solid var(--accent-color);
+  color: var(--text-primary);
+  background: rgba(8, 9, 11, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.about-secondary-btn:hover {
+  background: var(--accent-color);
+  color: var(--bg-dark);
+}
+
+/* Responsive adjustment for mobile screens */
+@media (max-width: 900px) {
+  .about-hero {
+    grid-template-columns: 1fr;
+    padding: 80px 6% 55px;
+  }
+}
+
+/* =========================================
+   STATS
+========================================= */
+:root {
+  --bg-dark: #08090b;
+  --surface-bg: #111317; /* Elevated dark surface over #08090b */
+  --surface-border: rgba(245, 243, 239, 0.14);
+  --text-primary: #f5f3ef;
+  --text-secondary: rgba(245, 243, 239, 0.78);
+  --accent-color: #ffc900;
+  --card-shadow: 0 18px 40px rgba(8, 9, 11, 0.65);
+}
+
+.about-stats {
+  width: min(1100px, 90%);
+  margin: 30px auto ;
+  position: relative;
+  z-index: 4; /* Above .about-hero-overlay (z-index: 2) and .about-hero-content (z-index: 3) */
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: 15px;
+  padding: 20px 15px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  box-shadow: var(--card-shadow);
+}
+
+.about-stat-card {
+  text-align: center;
+  border-right: 1px solid var(--surface-border);
+  padding: 4px 12px;
+}
+
+.about-stat-card:last-child {
+  border-right: none;
+}
+
+.about-stat-card h2 {
+  font-size: 30px;
+  color: var(--accent-color); /* #ffc900 */
+  margin-bottom: 5px;
+}
+
+.about-stat-card p {
+  font-size: 13px;
+  color: var(--text-secondary); /* #f5f3ef tint */
+}
+
+/* Responsive stacking for smaller screens */
+@media (max-width: 768px) {
+  .about-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 0;
+  }
+
+  .about-stat-card:nth-child(2) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .about-stat-card {
+    border-right: none;
+    border-bottom: 1px solid var(--surface-border);
+    padding-bottom: 14px;
+  }
+
+  .about-stat-card:last-child {
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+}
+
+
+/* =========================================
+   STORY SECTION
+========================================= */
+
+.section-container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  /* background-color: #08090b; */
+  color: #f5f3ef;
+}
+
+.about-story {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 80px 6%;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 55px;
+  background-color: #08090b;
+}
+
+/* =========================================
+   STORY IMAGE
+========================================= */
+
+.story-image {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: #111317;
+  border: 1px solid rgba(245, 243, 239, 0.14);
+  box-shadow: 0 18px 40px rgba(8, 9, 11, 0.65);
+}
+
+.story-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.story-video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 9, 11, 0.05) 0%,
+    rgba(8, 9, 11, 0.75) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* IMAGE BADGE */
+
+.story-image-badge {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  border-radius: 14px;
+  background: rgba(8, 9, 11, 0.9);
+  border: 1px solid rgba(255, 201, 0, 0.4);
+  backdrop-filter: blur(10px);
+  color: #f5f3ef;
+}
+
+.story-image-badge svg {
+  color: #ffc900;
+  flex-shrink: 0;
+}
+
+.story-image-badge strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f5f3ef;
+  line-height: 1.4;
+}
+
+.story-image-badge span {
+  display: block;
+  font-size: 12px;
+  color: #ffc900;
+  margin-top: 2px;
+}
+
+/* =========================================
+   STORY CONTENT
+========================================= */
+
+.story-content {
+  width: 100%;
+}
+
+.story-content .section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffc900;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.story-content h2 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.2;
+  font-weight: 850;
+  margin: 16px 0 20px;
+  color: #f5f3ef;
+}
+
+.story-content h2 span {
+  display: block;
+  color: #ffc900;
+}
+
+.story-content > p {
+  color: rgba(245, 243, 239, 0.75);
+  font-size: 15px;
+  line-height: 1.9;
+  margin-bottom: 15px;
+}
+
+/* =========================================
+   STORY POINTS
+========================================= */
+
+.story-points {
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.story-points > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #f5f3ef;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.story-points svg {
+  color: #ffc900;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   LARGE TABLETS
+========================================= */
+
+@media (max-width: 1100px) {
+  .about-story {
+    gap: 35px;
+    padding: 70px 5%;
+  }
+
+  .story-image {
+    height: 370px;
+  }
+
+  .story-content h2 {
+    font-size: 35px;
+  }
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+  .about-story {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 60px 6%;
+  }
+
+  .story-image {
+    height: 400px;
+  }
+
+  .story-content {
+    max-width: 750px;
+  }
+
+  .story-content h2 {
+    font-size: 38px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .about-story {
+    padding: 45px 5%;
+    gap: 28px;
+  }
+
+  .story-image {
+    height: 300px;
+    border-radius: 16px;
+  }
+
+  .story-image-badge {
+    left: 12px;
+    bottom: 12px;
+    padding: 10px 12px;
+    gap: 9px;
+  }
+
+  .story-image-badge svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .story-image-badge strong {
+    font-size: 12px;
+  }
+
+  .story-image-badge span {
+    font-size: 11px;
+  }
+
+  .story-content h2 {
+    font-size: 30px;
+    margin: 12px 0 16px;
+  }
+
+  .story-content > p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .story-points {
+    gap: 13px;
+    margin-top: 20px;
+  }
+
+  .story-points > div {
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+  .about-story {
+    padding: 35px 5%;
+  }
+
+  .story-image {
+    height: 250px;
+  }
+
+  .story-content h2 {
+    font-size: 26px;
+  }
+
+  .story-content .section-tag {
+    font-size: 11px;
+  }
+
+  .story-image-badge {
+    padding: 9px 10px;
+  }
+}
+/* =========================================
+   THEME VARIABLES
+========================================= */
+:root {
+  --bg-primary: #08090b;
+  --bg-elevated: #111215;
+  --text-primary: #f5f3ef;
+  --text-secondary: rgba(245, 243, 239, 0.72);
+  --text-muted: rgba(245, 243, 239, 0.68);
+  --border-subtle: rgba(245, 243, 239, 0.12);
+  --border-strong: rgba(245, 243, 239, 0.45);
+  --accent: #ffc900;
+  --accent-soft: rgba(255, 201, 0, 0.14);
+  --accent-faint: rgba(255, 201, 0, 0.35);
+}
+
+.mission-section,
+.mission-section *,
+.section-heading,
+.section-heading *,
+.about-features,
+.about-features *,
+.about-values,
+.about-values *,
+.about-process,
+.about-process *,
+.about-cta,
+.about-cta * {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   MISSION SECTION
+========================================= */
+.mission-section {
+  padding: 80px ;
+  background-color: var(--bg-primary);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.mission-card {
+  padding: 35px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(8, 9, 11, 0.35);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mission-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 201, 0, 0.45);
+  box-shadow: 0 14px 30px rgba(8, 9, 11, 0.55);
+}
+
+.mission-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 13px;
+  margin-bottom: 20px;
+}
+
+.mission-card > span {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.mission-card h2 {
+  font-size: 27px;
+  line-height: 1.25;
+  margin: 12px 0;
+  color: var(--text-primary);
+}
+
+.mission-card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+.section-heading {
+  text-align: center;
+  max-width: 650px;
+  width: 90%;
+  margin: 0 auto 45px;
+}
+
+.section-heading h2 {
+  font-size: clamp(27px, 3vw, 35px);
+  line-height: 1.25;
+  margin: 12px 0;
+  color: var(--text-primary);
+}
+
+.section-heading p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* =========================================
+   FEATURES & VALUES
+========================================= */
+.about-features,
+.about-values {
+  padding: 90px ;
+  background-color: var(--bg-primary);
+}
+
+.features-grid,
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.about-feature-card,
+.value-card {
+  padding: 27px 22px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.about-feature-card:hover,
+.value-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(8, 9, 11, 0.5);
+  border-color: var(--accent);
+}
+
+.feature-icon,
+.value-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.feature-icon svg,
+.value-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.about-feature-card h3,
+.value-card h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  color: var(--text-primary);
+}
+
+.about-feature-card p,
+.value-card p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* =========================================
+   HOW IT WORKS / PROCESS
+========================================= */
+.about-process {
+  padding: 85px ;
+  background-color: var(--bg-elevated);
+}
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.process-card {
+  position: relative;
+  padding: 32px 25px;
+  background-color: var(--bg-primary);
+  border-radius: 15px;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.process-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.process-number {
+  position: absolute;
+  right: 20px;
+  top: 15px;
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1;
+  color: var(--accent-faint);
+}
+
+.process-icon {
+  width: 62px;
+  height: 62px;
+  margin: 10px auto 18px;
+  display: grid;
+  place-items: center;
+  color: var(--bg-primary);
+  background-color: var(--accent);
+  border-radius: 50%;
+}
+
+.process-card h3 {
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  color: var(--text-primary);
+}
+
+.process-card p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* =========================================
+   CTA SECTION
+========================================= */
+.about-cta {
+  padding: 85px 5%;
+  text-align: center;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.about-cta-content {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.about-cta-content > span {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.about-cta h2 {
+  font-size: clamp(30px, 4vw, 45px);
+  line-height: 1.2;
+  margin: 15px 0;
+  color: var(--text-primary);
+}
+
+.about-cta p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 0 0 25px;
+}
+
+.about-cta-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.about-cta-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 23px;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.about-cta-buttons a:last-child {
+  background-color: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* Distinct hover states for primary vs. secondary CTA */
+.about-cta-buttons a:hover {
+  transform: translateY(-3px);
+  background-color: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.about-cta-buttons a:last-child:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-primary);
+}
+
+/* =========================================
+   RESPONSIVE BREAKPOINTS
+========================================= */
+@media (max-width: 1100px) {
+  .features-grid,
+  .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mission-grid {
+    gap: 20px;
+  }
+
+  .mission-card {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mission-section,
+  .about-process,
+  .about-features,
+  .about-values {
+    padding: 65px 0;
+  }
+
+  .mission-grid,
+  .process-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .features-grid,
+  .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .section-heading {
+    margin-bottom: 32px;
+  }
+
+  .about-cta {
+    padding: 70px 5%;
+  }
+}
+
+@media (max-width: 550px) {
+  .mission-section,
+  .about-process,
+  .about-features,
+  .about-values {
+    padding: 50px 0;
+  }
+
+  .mission-card {
+    padding: 23px;
+  }
+
+  .mission-card h2 {
+    font-size: 23px;
+  }
+
+  .mission-card p,
+  .section-heading p,
+  .about-cta p {
+    font-size: 13px;
+  }
+
+  .features-grid,
+  .values-grid,
+  .process-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .about-feature-card,
+  .value-card {
+    padding: 23px;
+  }
+
+  .process-card {
+    padding: 28px 22px;
+  }
+
+  .section-heading {
+    margin-bottom: 28px;
+  }
+
+  .section-heading h2 {
+    font-size: 27px;
+  }
+
+  .about-cta {
+    padding: 60px 6%;
+  }
+
+  .about-cta h2 {
+    font-size: 30px;
+  }
+
+  .about-cta-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .about-cta-buttons a {
+    width: 100%;
+    max-width: 280px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mission-card,
+  .about-feature-card,
+  .value-card {
+    padding: 20px;
+  }
+
+  .mission-card h2 {
+    font-size: 21px;
+  }
+
+  .about-cta h2 {
+    font-size: 26px;
+  }
+
+  .process-card h3 {
+    font-size: 16px;
+  }
+}
