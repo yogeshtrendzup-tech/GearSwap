@@ -978,7 +978,6 @@
 
   .search-field,
   .search-btn {
-    width: 100%;
     flex: auto;
   }
 
