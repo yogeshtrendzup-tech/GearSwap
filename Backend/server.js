@@ -17,6 +17,7 @@ import { ensureDefaultPackageAndUserCredits } from "./utils/creditHelpers.js";
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(
   express.json({
@@ -39,6 +40,9 @@ const allowedOrigins = [
     process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
         : null,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : null,
     ...(process.env.CORS_ORIGINS
         ? process.env.CORS_ORIGINS.split(",").map(o => o.trim())
         : [])
@@ -50,10 +54,19 @@ app.use(cors({
     credentials: true
 }));
 
+let initPromise = null;
+
 // Database Connection
 app.use(async (req, res, next) => {
     try {
         await connectDB();
+        if (!initPromise) {
+            initPromise = ensureDefaultPackageAndUserCredits().catch((err) => {
+                initPromise = null;
+                console.error("Default Package/Credits Init Error:", err.message);
+            });
+        }
+        await initPromise;
         next();
     } catch (error) {
         console.log("Database Error:", error.message);

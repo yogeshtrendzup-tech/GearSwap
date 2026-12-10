@@ -1,6 +1,6 @@
 export const getCookieOptions = (maxAgeMs) => {
-  const isProd = process.env.NODE_ENV === "production";
-  const sameSite = process.env.COOKIE_SAMESITE || (isProd ? "none" : "lax");
+  const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  const sameSite = process.env.COOKIE_SAMESITE || "lax";
   const secure = isProd || sameSite === "none";
 
   const options = {

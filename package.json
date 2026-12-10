@@ -1,0 +1,12 @@
+{
+  "name": "gearswap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:all": "npm install && npm --prefix Backend install && npm --prefix Frontend/User install && npm --prefix Frontend/Admin install",
+    "build": "node scripts/build-vercel.mjs",
+    "build:user": "npm --prefix Frontend/User run build",
+    "build:admin": "npm --prefix Frontend/Admin run build"
+  }
+}
