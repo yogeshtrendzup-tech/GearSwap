@@ -1,0 +1,112 @@
+.gs-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 11, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1200;
+}
+
+.gs-confirm-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  color: #08090b;
+  border-radius: 18px;
+  padding: 28px 26px 24px;
+  position: relative;
+  box-shadow: 0 24px 48px rgba(8, 9, 11, 0.24);
+  text-align: center;
+}
+
+.gs-confirm-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(8, 9, 11, 0.1);
+  background: #f5f3ef;
+  color: #08090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gs-confirm-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gs-confirm-icon.danger {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.gs-confirm-icon.warning {
+  background: rgba(255, 201, 0, 0.2);
+  color: #9a6b00;
+}
+
+.gs-confirm-modal h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.gs-confirm-modal p {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #555752;
+}
+
+.gs-confirm-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.gs-confirm-cancel,
+.gs-confirm-submit {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.gs-confirm-cancel {
+  background: #f5f3ef;
+  color: #08090b;
+  border: 1px solid rgba(8, 9, 11, 0.14);
+}
+
+.gs-confirm-submit.danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.gs-confirm-submit.warning {
+  background: #ffc900;
+  color: #08090b;
+}
+
+.gs-confirm-cancel:hover,
+.gs-confirm-submit:hover {
+  transform: translateY(-1px);
+}

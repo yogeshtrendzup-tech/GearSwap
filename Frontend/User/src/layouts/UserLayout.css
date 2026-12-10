@@ -1,0 +1,560 @@
+/* GearSwap User Dashboard Layout */
+:root {
+  --gs-black: #08090b;
+  --gs-offwhite: #f5f3ef;
+  --gs-yellow: #ffc900;
+  --gs-white: #ffffff;
+  --gs-muted: #666862;
+  --gs-border: rgba(8, 9, 11, 0.1);
+}
+
+.gs-user-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--gs-offwhite);
+  color: var(--gs-black);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* SIDEBAR */
+.gs-user-sidebar {
+  width: 268px;
+  min-width: 268px;
+  background: var(--gs-black);
+  color: var(--gs-offwhite);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: transform 0.28s ease;
+}
+
+.gs-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 20px;
+}
+
+.gs-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--gs-offwhite);
+}
+
+.gs-logo-text {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.gs-logo-text span {
+  color: var(--gs-yellow);
+}
+
+.gs-sidebar-close {
+  display: none;
+  background: rgba(245, 243, 239, 0.1);
+  border: none;
+  color: var(--gs-offwhite);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gs-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 18px;
+  background: rgba(245, 243, 239, 0.06);
+  border: 1px solid rgba(245, 243, 239, 0.08);
+  border-radius: 14px;
+}
+
+.gs-sidebar-user img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gs-yellow);
+  flex-shrink: 0;
+}
+
+.gs-sidebar-user-info {
+  min-width: 0;
+}
+
+.gs-sidebar-user-name {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gs-offwhite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gs-sidebar-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gs-yellow);
+}
+
+.gs-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.gs-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: rgba(245, 243, 239, 0.85);
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 94%;
+  text-align: left;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.gs-nav-item:hover {
+  background: rgba(245, 243, 239, 0.09);
+  color: var(--gs-offwhite);
+}
+
+.gs-nav-item.active {
+  background: var(--gs-yellow);
+  color: var(--gs-black);
+  font-weight: 700;
+}
+
+.gs-nav-label {
+  flex: 1;
+}
+
+.gs-nav-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.gs-nav-item.active .gs-nav-badge {
+  background: var(--gs-black);
+  color: var(--gs-yellow);
+}
+
+.gs-sidebar-footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(245, 243, 239, 0.1);
+}
+
+.gs-logout-btn {
+  color: #fca5a5;
+}
+
+.gs-logout-btn:hover {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+}
+
+/* MAIN AREA */
+.gs-user-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.gs-user-header {
+  background: var(--gs-white);
+  border-bottom: 1px solid var(--gs-border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.gs-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gs-mobile-toggle {
+  display: none;
+  background: var(--gs-offwhite);
+  border: 1px solid var(--gs-border);
+  color: var(--gs-black);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gs-header-welcome h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--gs-black);
+}
+
+.gs-header-welcome p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--gs-muted);
+}
+
+.gs-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gs-header-bell {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--gs-offwhite);
+  color: var(--gs-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.gs-header-bell:hover {
+  background: var(--gs-yellow);
+  transform: translateY(-1px);
+}
+
+.gs-bell-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--gs-white);
+}
+
+.gs-account-dropdown {
+  position: relative;
+}
+
+.gs-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 6px;
+  background: var(--gs-offwhite);
+  border: 1px solid var(--gs-border);
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--gs-black);
+  transition: border-color 0.2s ease;
+}
+
+.gs-account-trigger:hover {
+  border-color: var(--gs-black);
+}
+
+.gs-account-trigger img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gs-account-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.gs-account-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gs-account-role {
+  font-size: 11px;
+  color: var(--gs-muted);
+}
+
+.gs-account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 215px;
+  background: var(--gs-white);
+  border: 1px solid var(--gs-border);
+  border-radius: 14px;
+  box-shadow: 0 18px 36px rgba(8, 9, 11, 0.14);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 80;
+}
+
+.gs-account-menu a,
+.gs-account-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--gs-black);
+  font-size: 13.5px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.gs-account-menu a:hover,
+.gs-account-menu button:hover {
+  background: var(--gs-offwhite);
+}
+
+.gs-account-divider {
+  height: 1px;
+  background: var(--gs-border);
+  margin: 4px 0;
+}
+
+.gs-menu-logout {
+  color: #dc2626 !important;
+}
+
+.gs-user-content {
+  padding: 26px 28px 40px;
+  flex: 1;
+}
+
+.gs-sidebar-backdrop {
+  display: none;
+}
+
+/* SHARED DASHBOARD UTILITY CLASSES */
+.gs-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.gs-page-head h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 800;
+  font-family: inherit;
+  color: var(--gs-black);
+}
+
+.gs-page-head p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gs-muted);
+}
+
+.gs-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--gs-yellow);
+  color: var(--gs-black);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.gs-primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(255, 201, 0, 0.35);
+}
+
+.gs-dark-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: var(--gs-black);
+  color: var(--gs-offwhite);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.gs-dark-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+/* SKELETON & ERROR STATES */
+.gs-skeleton {
+  background: linear-gradient(90deg, #ece9e2 25%, #f5f3ef 50%, #ece9e2 75%);
+  background-size: 200% 100%;
+  animation: gsShimmer 1.4s infinite;
+  border-radius: 12px;
+}
+
+@keyframes gsShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.gs-error-banner {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: #b91c1c;
+  padding: 14px 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gs-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.gs-page-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(8, 9, 11, 0.14);
+  background: #ffffff;
+  color: #08090b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gs-page-btn.active {
+  background: #08090b;
+  color: #ffc900;
+  border-color: #08090b;
+}
+
+.gs-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+@media (max-width: 980px) {
+  .gs-user-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+  }
+
+  .gs-user-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .gs-sidebar-close {
+    display: flex;
+  }
+
+  .gs-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 9, 11, 0.52);
+    z-index: 90;
+  }
+
+  .gs-mobile-toggle {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .gs-user-header {
+    padding: 12px 16px;
+  }
+
+  .gs-user-content {
+    padding: 18px 16px 32px;
+  }
+
+  .gs-account-meta {
+    display: none;
+  }
+
+  .gs-header-welcome h2 {
+    font-size: 15.5px;
+  }
+}

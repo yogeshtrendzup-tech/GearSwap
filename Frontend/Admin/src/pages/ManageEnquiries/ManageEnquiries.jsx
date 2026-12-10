@@ -1,529 +1,538 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Search,
   MessageSquare,
-  Mail,
   Phone,
-  CarFront,
+  Mail,
   CalendarDays,
-  MapPin,
   Eye,
   Trash2,
   X,
-  CheckCircle,
-  Clock,
-  CircleDot,
-  Send,
 } from "lucide-react";
-
+import { adminRequest, formatDate, formatINR } from "../../utils/adminApi";
+import { useAdminToast } from "../../context/AdminToastContext";
+import CustomSelect from "../../components/CustomSelect";
 import "./ManageEnquiries.css";
 
 const ManageEnquiries = () => {
-  const [enquiries, setEnquiries] = useState([
-    {
-      id: 1,
-      buyer: "Rahul Sharma",
-      buyerEmail: "rahul@gmail.com",
-      buyerPhone: "+91 9876543210",
-      seller: "Amit Verma",
-      sellerEmail: "amit@gmail.com",
-      car: "Hyundai Creta SX",
-      carPrice: "₹12,50,000",
-      carImage:
-        "https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?w=300",
-      message:
-        "Hello, I am interested in this car. Is it still available? I would also like to schedule a test drive.",
-      date: "22 Nov 2026",
-      location: "New Delhi",
-      status: "New",
-    },
-    {
-      id: 2,
-      buyer: "Priya Singh",
-      buyerEmail: "priya@gmail.com",
-      buyerPhone: "+91 9876543211",
-      seller: "Vikas Kumar",
-      sellerEmail: "vikas@gmail.com",
-      car: "Maruti Swift ZXi",
-      carPrice: "₹6,50,000",
-      carImage:
-        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=300",
-      message:
-        "I want to know more about the vehicle's service history and insurance details.",
-      date: "21 Nov 2026",
-      location: "Noida",
-      status: "Responded",
-    },
-    {
-      id: 3,
-      buyer: "Mohit Gupta",
-      buyerEmail: "mohit@gmail.com",
-      buyerPhone: "+91 9876543212",
-      seller: "Rahul Verma",
-      sellerEmail: "rahulv@gmail.com",
-      car: "Honda City VX",
-      carPrice: "₹8,75,000",
-      carImage:
-        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=300",
-      message:
-        "Can you please share the final negotiable price?",
-      date: "20 Nov 2026",
-      location: "Gurgaon",
-      status: "Closed",
-    },
-    {
-      id: 4,
-      buyer: "Aman Singh",
-      buyerEmail: "aman@gmail.com",
-      buyerPhone: "+91 9876543213",
-      seller: "Rohit Sharma",
-      sellerEmail: "rohit@gmail.com",
-      car: "Tata Nexon XZ+",
-      carPrice: "₹9,20,000",
-      carImage:
-        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=300",
-      message:
-        "Is the car available for inspection this weekend?",
-      date: "19 Nov 2026",
-      location: "Jaipur",
-      status: "New",
-    },
-    {
-      id: 5,
-      buyer: "Karan Mehta",
-      buyerEmail: "karan@gmail.com",
-      buyerPhone: "+91 9876543214",
-      seller: "Amit Verma",
-      sellerEmail: "amit@gmail.com",
-      car: "Kia Seltos HTK",
-      carPrice: "₹10,80,000",
-      carImage:
-        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=300",
-      message:
-        "I am interested in purchasing this vehicle. Please contact me.",
-      date: "18 Nov 2026",
-      location: "Mumbai",
-      status: "Responded",
-    },
-  ]);
+  const toast = useAdminToast();
+  const [activeTab, setActiveTab] = useState("enquiries"); // enquiries | contacts
 
+  // Car Enquiries state
+  const [enquiries, setEnquiries] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [dateFilter, setDateFilter] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Statistics
-  const totalEnquiries = enquiries.length;
+  // Contact Messages state
+  const [contacts, setContacts] = useState([]);
+  const [contactsLoading, setContactsLoading] = useState(false);
+  const [contactSearch, setContactSearch] = useState("");
+  const [contactStatus, setContactStatus] = useState("All");
+  const [selectedContact, setSelectedContact] = useState(null);
+  const [deleteContactTarget, setDeleteContactTarget] = useState(null);
 
-  const newEnquiries = enquiries.filter(
-    (item) => item.status === "New"
-  ).length;
+  const fetchEnquiries = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: "12",
+        sort,
+      });
+      if (search.trim()) params.set("search", search.trim());
+      if (statusFilter !== "All") params.set("status", statusFilter);
+      if (dateFilter) params.set("date", dateFilter);
 
-  const respondedEnquiries = enquiries.filter(
-    (item) => item.status === "Responded"
-  ).length;
+      const res = await adminRequest(`/admin/enquiries?${params.toString()}`);
+      setEnquiries(res.enquiries || []);
+      setTotalPages(res.pagination?.totalPages || 1);
+    } catch (err) {
+      toast?.error(err.message || "Failed to load enquiries.");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, sort, search, statusFilter, dateFilter]);
 
-  const closedEnquiries = enquiries.filter(
-    (item) => item.status === "Closed"
-  ).length;
+  const fetchContacts = useCallback(async () => {
+    try {
+      setContactsLoading(true);
+      const params = new URLSearchParams({ limit: "30" });
+      if (contactSearch.trim()) params.set("search", contactSearch.trim());
+      if (contactStatus !== "All") params.set("status", contactStatus);
 
-  // Search and filter
-  const filteredEnquiries = enquiries.filter((item) => {
-    const value = search.toLowerCase();
+      const res = await adminRequest(`/admin/contacts?${params.toString()}`);
+      setContacts(res.contacts || []);
+    } catch (err) {
+      toast?.error(err.message || "Failed to load contact messages.");
+    } finally {
+      setContactsLoading(false);
+    }
+  }, [contactSearch, contactStatus]);
 
-    const matchesSearch =
-      item.buyer.toLowerCase().includes(value) ||
-      item.seller.toLowerCase().includes(value) ||
-      item.car.toLowerCase().includes(value) ||
-      item.buyerEmail.toLowerCase().includes(value);
+  useEffect(() => {
+    if (activeTab === "enquiries") {
+      fetchEnquiries();
+    } else {
+      fetchContacts();
+    }
+  }, [activeTab, fetchEnquiries, fetchContacts]);
 
-    const matchesFilter =
-      activeFilter === "All" || item.status === activeFilter;
-
-    return matchesSearch && matchesFilter;
-  });
-
-  // Update status
-  const handleStatusChange = (id, status) => {
-    setEnquiries((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status } : item
-      )
-    );
-
-    setSelectedEnquiry((prev) =>
-      prev && prev.id === id ? { ...prev, status } : prev
-    );
+  const handleStatusChange = async (id, status) => {
+    try {
+      const res = await adminRequest(`/admin/enquiries/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      toast?.success(`Enquiry marked as ${status}.`);
+      if (selectedEnquiry?._id === id) setSelectedEnquiry(res.enquiry);
+      fetchEnquiries();
+    } catch (err) {
+      toast?.error(err.message || "Failed to update status.");
+    }
   };
 
-  // Delete enquiry
-  const handleDelete = (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this enquiry?"
-    );
-
-    if (!confirmDelete) return;
-
-    setEnquiries((prev) =>
-      prev.filter((item) => item.id !== id)
-    );
-
-    setSelectedEnquiry(null);
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await adminRequest(`/admin/enquiries/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      toast?.success("Enquiry deleted.");
+      setDeleteTarget(null);
+      fetchEnquiries();
+    } catch (err) {
+      toast?.error(err.message || "Failed to delete enquiry.");
+    }
   };
 
-  const filters = ["All", "New", "Responded", "Closed"];
+  const handleContactStatusChange = async (id, status) => {
+    try {
+      const res = await adminRequest(`/admin/contacts/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      toast?.success(`Contact marked as ${status}.`);
+      if (selectedContact?._id === id) setSelectedContact(res.contact);
+      fetchContacts();
+    } catch (err) {
+      toast?.error(err.message || "Failed to update contact status.");
+    }
+  };
+
+  const handleDeleteContact = async () => {
+    if (!deleteContactTarget) return;
+    try {
+      await adminRequest(`/admin/contacts/${deleteContactTarget._id}`, {
+        method: "DELETE",
+      });
+      toast?.success("Contact message deleted.");
+      setDeleteContactTarget(null);
+      fetchContacts();
+    } catch (err) {
+      toast?.error(err.message || "Failed to delete contact message.");
+    }
+  };
 
   return (
-    <div className="manage-enquiries">
-
-      {/* Heading */}
-      <div className="enquiries-heading">
+    <div className="manage-enquiries-page">
+      <div className="manage-enquiries-header">
         <div>
-          <span className="enquiries-breadcrumb">
-            Admin / Manage Enquiries
-          </span>
-
-          <h1>Manage Enquiries</h1>
-
-          <p>
-            Monitor buyer enquiries and manage communication.
-          </p>
-        </div>
-
-        <div className="enquiries-total-badge">
-          <MessageSquare size={19} />
-          {totalEnquiries} Total Enquiries
+          <span className="manage-subtitle">COMMUNICATIONS</span>
+          <h1>Manage Enquiries & Contact Messages</h1>
+          <p>Monitor buyer-to-seller enquiries and public Contact Us messages.</p>
         </div>
       </div>
 
-      {/* Statistics */}
-      <div className="enquiries-stats">
-
-        <div className="enquiry-stat-card">
-          <div className="enquiry-stat-icon total">
-            <MessageSquare size={22} />
-          </div>
-
-          <div>
-            <p>Total Enquiries</p>
-            <h2>{totalEnquiries}</h2>
-          </div>
-        </div>
-
-        <div className="enquiry-stat-card">
-          <div className="enquiry-stat-icon new">
-            <CircleDot size={22} />
-          </div>
-
-          <div>
-            <p>New Enquiries</p>
-            <h2>{newEnquiries}</h2>
-          </div>
-        </div>
-
-        <div className="enquiry-stat-card">
-          <div className="enquiry-stat-icon responded">
-            <CheckCircle size={22} />
-          </div>
-
-          <div>
-            <p>Responded</p>
-            <h2>{respondedEnquiries}</h2>
-          </div>
-        </div>
-
-        <div className="enquiry-stat-card">
-          <div className="enquiry-stat-icon closed">
-            <Clock size={22} />
-          </div>
-
-          <div>
-            <p>Closed</p>
-            <h2>{closedEnquiries}</h2>
-          </div>
-        </div>
-
+      {/* SECTION TABS */}
+      <div style={{ display: "flex", gap: "10px", marginBottom: "18px", flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab("enquiries")}
+          style={{
+            padding: "10px 18px",
+            borderRadius: "10px",
+            border: "1px solid rgba(8,9,11,0.14)",
+            background: activeTab === "enquiries" ? "#08090b" : "#fff",
+            color: activeTab === "enquiries" ? "#ffc900" : "#08090b",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          Car Enquiries
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("contacts")}
+          style={{
+            padding: "10px 18px",
+            borderRadius: "10px",
+            border: "1px solid rgba(8,9,11,0.14)",
+            background: activeTab === "contacts" ? "#08090b" : "#fff",
+            color: activeTab === "contacts" ? "#ffc900" : "#08090b",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          Contact Form Messages
+        </button>
       </div>
 
-      {/* Enquiries Table */}
-      <div className="enquiries-table-card">
-
-        <div className="enquiries-toolbar">
-          <div>
-            <h2>All Enquiries</h2>
-            <p>View and manage customer enquiries.</p>
-          </div>
-
-          <div className="enquiries-search">
-            <Search size={18} />
+      {activeTab === "enquiries" ? (
+        <>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "16px" }}>
+            <div
+              style={{
+                flex: 1,
+                minWidth: "220px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#fff",
+                padding: "10px 14px",
+                borderRadius: "10px",
+                border: "1px solid rgba(8,9,11,0.12)",
+              }}
+            >
+              <Search size={17} />
+              <input
+                type="text"
+                placeholder="Search by buyer, seller, or car..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                style={{ border: "none", outline: "none", width: "100%" }}
+              />
+            </div>
 
             <input
-              type="text"
-              placeholder="Search buyer, seller or car..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              type="date"
+              value={dateFilter}
+              onChange={(e) => {
+                setDateFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{ padding: "10px 14px", borderRadius: "10px", border: "1px solid rgba(8,9,11,0.12)", background: "#fff" }}
+            />
+
+            <CustomSelect
+              compact
+              value={sort}
+              onChange={setSort}
+              ariaLabel="Sort enquiries"
+              options={[
+                { value: "newest", label: "Newest First" },
+                { value: "oldest", label: "Oldest First" },
+              ]}
             />
           </div>
-        </div>
 
-        {/* Filters */}
-        <div className="enquiries-filters">
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              className={
-                activeFilter === filter ? "active" : ""
-              }
-              onClick={() => setActiveFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
+          <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
+            {["All", "New", "Responded", "Closed"].map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(f);
+                  setPage(1);
+                }}
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: "999px",
+                  border: "1px solid rgba(8,9,11,0.12)",
+                  background: statusFilter === f ? "#08090b" : "#fff",
+                  color: statusFilter === f ? "#ffc900" : "#08090b",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
 
-        {/* Table */}
-        <div className="enquiries-table-wrapper">
-          <table className="enquiries-table">
-
-            <thead>
-              <tr>
-                <th>Buyer</th>
-                <th>Car Details</th>
-                <th>Seller</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredEnquiries.length > 0 ? (
-                filteredEnquiries.map((item) => (
-                  <tr key={item.id}>
-
-                    <td>
-                      <div className="enquiry-buyer">
-                        <div className="enquiry-avatar">
-                          {item.buyer.charAt(0)}
-                        </div>
-
-                        <div>
-                          <h4>{item.buyer}</h4>
-                          <p>{item.buyerEmail}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td>
-                      <div className="enquiry-car">
-                        <img
-                          src={item.carImage}
-                          alt={item.car}
-                        />
-
-                        <div>
-                          <h4>{item.car}</h4>
-                          <p>{item.carPrice}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td>
-                      <div className="enquiry-seller">
-                        <h4>{item.seller}</h4>
-                        <p>{item.sellerEmail}</p>
-                      </div>
-                    </td>
-
-                    <td>{item.date}</td>
-
-                    <td>
-                      <span
-                        className={`enquiry-status ${item.status.toLowerCase()}`}
-                      >
-                        {item.status}
+          {loading ? (
+            <p>Loading enquiries...</p>
+          ) : enquiries.length === 0 ? (
+            <div style={{ background: "#fff", padding: "40px", borderRadius: "16px", textAlign: "center" }}>
+              <MessageSquare size={36} />
+              <h3>No enquiries found</h3>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              {enquiries.map((enq) => (
+                <div
+                  key={enq._id}
+                  style={{
+                    background: "#fff",
+                    borderRadius: "16px",
+                    padding: "18px",
+                    boxShadow: "0 6px 18px rgba(8,9,11,0.06)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "16px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: "240px" }}>
+                    <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "6px" }}>
+                      <h3 style={{ margin: 0 }}>{enq.car?.name || "Vehicle"}</h3>
+                      <span style={{ fontSize: "12px", fontWeight: 700, padding: "3px 10px", borderRadius: "999px", background: "#f5f3ef" }}>
+                        {enq.status}
                       </span>
-                    </td>
-
-                    <td>
-                      <div className="enquiry-actions">
-
-                        <button
-                          className="enquiry-view-btn"
-                          title="View Details"
-                          onClick={() =>
-                            setSelectedEnquiry(item)
-                          }
-                        >
-                          <Eye size={16} />
-                        </button>
-
-                        <button
-                          className="enquiry-delete-btn"
-                          title="Delete"
-                          onClick={() => handleDelete(item.id)}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-
-                      </div>
-                    </td>
-
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6">
-                    <div className="enquiries-empty">
-                      <MessageSquare size={40} />
-                      <h3>No Enquiries Found</h3>
-                      <p>Try changing your search or filter.</p>
-
-                      <button
-                        onClick={() => {
-                          setSearch("");
-                          setActiveFilter("All");
-                        }}
-                      >
-                        Clear Filters
-                      </button>
                     </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
+                    <p style={{ margin: "0 0 8px", color: "#444" }}>"{enq.message}"</p>
+                    <div style={{ fontSize: "12.5px", color: "#666", display: "flex", gap: "14px", flexWrap: "wrap" }}>
+                      <span>Buyer: <strong>{enq.buyer?.name || enq.buyerName}</strong></span>
+                      <span>Seller: <strong>{enq.seller?.name || "Seller"}</strong></span>
+                      <span><Phone size={12} /> {enq.buyer?.phone || enq.buyerPhone}</span>
+                      <span><CalendarDays size={12} /> {formatDate(enq.createdAt)}</span>
+                    </div>
+                  </div>
 
-          </table>
-        </div>
-
-        <div className="enquiries-table-footer">
-          Showing <strong>{filteredEnquiries.length}</strong> of{" "}
-          <strong>{totalEnquiries}</strong> enquiries
-        </div>
-
-      </div>
-
-      {/* Enquiry Details Modal */}
-      {selectedEnquiry && (
-        <div
-          className="enquiry-modal-overlay"
-          onClick={() => setSelectedEnquiry(null)}
-        >
-          <div
-            className="enquiry-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-
-            <div className="enquiry-modal-header">
-              <div>
-                <h2>Enquiry Details</h2>
-                <p>View complete enquiry information</p>
-              </div>
-
-              <button
-                onClick={() => setSelectedEnquiry(null)}
-              >
-                <X size={21} />
-              </button>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEnquiry(enq)}
+                      style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid #ddd", background: "#f5f3ef", cursor: "pointer" }}
+                    >
+                      <Eye size={14} /> View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(enq)}
+                      style={{ padding: "8px 10px", borderRadius: "8px", border: "none", background: "#dc2626", color: "#fff", cursor: "pointer" }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
+          )}
 
-            {/* Car */}
-            <div className="enquiry-modal-car">
-              <img
-                src={selectedEnquiry.carImage}
-                alt={selectedEnquiry.car}
+          {totalPages > 1 && (
+            <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "20px" }}>
+              <button type="button" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
+              <span>Page {page} of {totalPages}</span>
+              <button type="button" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "16px" }}>
+            <div
+              style={{
+                flex: 1,
+                minWidth: "220px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#fff",
+                padding: "10px 14px",
+                borderRadius: "10px",
+                border: "1px solid rgba(8,9,11,0.12)",
+              }}
+            >
+              <Search size={17} />
+              <input
+                type="text"
+                placeholder="Search contact messages by name, email, or subject..."
+                value={contactSearch}
+                onChange={(e) => setContactSearch(e.target.value)}
+                style={{ border: "none", outline: "none", width: "100%" }}
               />
-
-              <div>
-                <h3>{selectedEnquiry.car}</h3>
-                <strong>{selectedEnquiry.carPrice}</strong>
-              </div>
             </div>
 
-            {/* Buyer / Seller */}
-            <div className="enquiry-modal-grid">
-
-              <div>
-                <span>Buyer</span>
-                <strong>{selectedEnquiry.buyer}</strong>
-              </div>
-
-              <div>
-                <span>Seller</span>
-                <strong>{selectedEnquiry.seller}</strong>
-              </div>
-
-              <div>
-                <span>Email</span>
-                <strong>{selectedEnquiry.buyerEmail}</strong>
-              </div>
-
-              <div>
-                <span>Phone</span>
-                <strong>{selectedEnquiry.buyerPhone}</strong>
-              </div>
-
-              <div>
-                <span>Location</span>
-                <strong>{selectedEnquiry.location}</strong>
-              </div>
-
-              <div>
-                <span>Date</span>
-                <strong>{selectedEnquiry.date}</strong>
-              </div>
-
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              {["All", "New", "In Progress", "Resolved"].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setContactStatus(st)}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: "999px",
+                    border: "1px solid rgba(8,9,11,0.12)",
+                    background: contactStatus === st ? "#08090b" : "#fff",
+                    color: contactStatus === st ? "#ffc900" : "#08090b",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {st}
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* Message */}
-            <div className="enquiry-message-box">
-              <h4>Buyer's Message</h4>
-              <p>{selectedEnquiry.message}</p>
+          {contactsLoading ? (
+            <p>Loading contact messages...</p>
+          ) : contacts.length === 0 ? (
+            <div style={{ background: "#fff", padding: "40px", borderRadius: "16px", textAlign: "center" }}>
+              <MessageSquare size={36} />
+              <h3>No contact messages found</h3>
             </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              {contacts.map((c) => (
+                <div
+                  key={c._id}
+                  style={{
+                    background: "#fff",
+                    borderRadius: "16px",
+                    padding: "18px",
+                    boxShadow: "0 6px 18px rgba(8,9,11,0.06)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "16px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: "240px" }}>
+                    <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "6px" }}>
+                      <h3 style={{ margin: 0 }}>{c.subject}</h3>
+                      <span style={{ fontSize: "12px", fontWeight: 700, padding: "3px 10px", borderRadius: "999px", background: "#ffc900", color: "#08090b" }}>
+                        {c.status}
+                      </span>
+                    </div>
+                    <p style={{ margin: "0 0 8px", color: "#444" }}>"{c.message}"</p>
+                    <div style={{ fontSize: "12.5px", color: "#666", display: "flex", gap: "14px", flexWrap: "wrap" }}>
+                      <span><strong>{c.name}</strong></span>
+                      <span><Mail size={12} /> {c.email}</span>
+                      {c.phone && <span><Phone size={12} /> {c.phone}</span>}
+                      <span><CalendarDays size={12} /> {formatDate(c.createdAt)}</span>
+                    </div>
+                  </div>
 
-            {/* Status */}
-            <div className="enquiry-status-control">
-              <label>Update Enquiry Status</label>
-
-              <select
-                value={selectedEnquiry.status}
-                onChange={(e) =>
-                  handleStatusChange(
-                    selectedEnquiry.id,
-                    e.target.value
-                  )
-                }
-              >
-                <option value="New">New</option>
-                <option value="Responded">Responded</option>
-                <option value="Closed">Closed</option>
-              </select>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedContact(c)}
+                      style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid #ddd", background: "#f5f3ef", cursor: "pointer" }}
+                    >
+                      <Eye size={14} /> View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteContactTarget(c)}
+                      style={{ padding: "8px 10px", borderRadius: "8px", border: "none", background: "#dc2626", color: "#fff", cursor: "pointer" }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
+          )}
+        </>
+      )}
 
-            <div className="enquiry-modal-footer">
-
-              <button
-                className="enquiry-modal-delete"
-                onClick={() =>
-                  handleDelete(selectedEnquiry.id)
-                }
-              >
-                <Trash2 size={16} />
-                Delete
-              </button>
-
-              <button
-                className="enquiry-modal-close"
-                onClick={() => setSelectedEnquiry(null)}
-              >
-                Close
-              </button>
-
+      {/* Enquiry Modal */}
+      {selectedEnquiry && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}>
+          <div style={{ background: "#fff", borderRadius: "16px", maxWidth: "520px", width: "100%", padding: "24px", position: "relative" }}>
+            <button type="button" onClick={() => setSelectedEnquiry(null)} style={{ position: "absolute", top: "14px", right: "14px", border: "none", background: "#f5f3ef", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer" }}><X size={16} /></button>
+            <h2>{selectedEnquiry.car?.name}</h2>
+            {selectedEnquiry.car?.price && <p><strong>{formatINR(selectedEnquiry.car.price)}</strong></p>}
+            <p><strong>Buyer:</strong> {selectedEnquiry.buyer?.name || selectedEnquiry.buyerName} ({selectedEnquiry.buyer?.email || selectedEnquiry.buyerEmail})</p>
+            <p><strong>Seller:</strong> {selectedEnquiry.seller?.name} ({selectedEnquiry.seller?.email})</p>
+            <p><strong>Message:</strong> {selectedEnquiry.message}</p>
+            {selectedEnquiry.responseMessage && <p><strong>Seller Response:</strong> {selectedEnquiry.responseMessage}</p>}
+            <div style={{ display: "flex", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
+              {["New", "Responded", "Closed"].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => handleStatusChange(selectedEnquiry._id, st)}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: selectedEnquiry.status === st ? "#08090b" : "#ffc900",
+                    color: selectedEnquiry.status === st ? "#ffc900" : "#08090b",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Mark {st}
+                </button>
+              ))}
             </div>
-
           </div>
         </div>
       )}
 
+      {/* Contact Modal */}
+      {selectedContact && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}>
+          <div style={{ background: "#fff", borderRadius: "16px", maxWidth: "520px", width: "100%", padding: "24px", position: "relative" }}>
+            <button type="button" onClick={() => setSelectedContact(null)} style={{ position: "absolute", top: "14px", right: "14px", border: "none", background: "#f5f3ef", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer" }}><X size={16} /></button>
+            <h2>{selectedContact.subject}</h2>
+            <p><strong>From:</strong> {selectedContact.name} ({selectedContact.email})</p>
+            {selectedContact.phone && <p><strong>Phone:</strong> {selectedContact.phone}</p>}
+            <p><strong>Date:</strong> {formatDate(selectedContact.createdAt)}</p>
+            <p><strong>Message:</strong> {selectedContact.message}</p>
+            <div style={{ display: "flex", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
+              {["New", "In Progress", "Resolved"].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => handleContactStatusChange(selectedContact._id, st)}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: selectedContact.status === st ? "#08090b" : "#ffc900",
+                    color: selectedContact.status === st ? "#ffc900" : "#08090b",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Mark {st}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Enquiry Modal */}
+      {deleteTarget && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}>
+          <div style={{ background: "#fff", borderRadius: "16px", maxWidth: "400px", width: "100%", padding: "24px" }}>
+            <h3>Delete Enquiry</h3>
+            <p>Are you sure you want to delete this enquiry?</p>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <button type="button" onClick={() => setDeleteTarget(null)}>Cancel</button>
+              <button type="button" onClick={handleDelete} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "8px 14px", borderRadius: "8px" }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Contact Modal */}
+      {deleteContactTarget && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}>
+          <div style={{ background: "#fff", borderRadius: "16px", maxWidth: "400px", width: "100%", padding: "24px" }}>
+            <h3>Delete Contact Message</h3>
+            <p>Are you sure you want to delete this message from "{deleteContactTarget.name}"?</p>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <button type="button" onClick={() => setDeleteContactTarget(null)}>Cancel</button>
+              <button type="button" onClick={handleDeleteContact} style={{ background: "#dc2626", color: "#fff", border: "none", padding: "8px 14px", borderRadius: "8px" }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

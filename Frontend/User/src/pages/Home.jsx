@@ -1,4 +1,6 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import {
   Search,
   ArrowRight,
@@ -10,9 +12,7 @@ import {
   Zap,
   Headset,
   CalendarDays,
-  Fuel,
-  Gauge,
-  Heart,
+  Quote,
   Layers,
   ChevronDown,
   Check,
@@ -21,6 +21,8 @@ import {
 import "./Home.css";
 import carPhoto2 from "../assets/carPhoto2.jpg";
 import { assest } from "../assets/assests";
+import { TESTIMONIALS } from "../data/testimonials";
+import api from "../utils/api";
 // import {motion} from "motion/react"
 
 /* Custom Dropdown Component to replace native <select> */
@@ -94,9 +96,114 @@ const CustomSelect = ({ icon: Icon, placeholder, value, options, onChange }) => 
   );
 };
 
+const TestimonialCard = ({ item, index }) => {
+  const cardRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+  });
+
+  useEffect(() => {
+    if (isVisible) return;
+    const node = cardRef.current;
+    if (!node || !("IntersectionObserver" in window)) {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  const directionClass = index % 2 === 0 ? "slide-from-left" : "slide-from-right";
+
+  return (
+    <article
+      ref={cardRef}
+      className={`story-card ${directionClass} ${isVisible ? "is-visible" : ""}`}
+    >
+      <div className="story-media">
+        <img
+          src={item.image}
+          alt={`${item.name} with ${item.car}`}
+          loading="lazy"
+        />
+        <span className="story-car-pill">
+          <CarFront size={14} />
+          {item.car}
+        </span>
+      </div>
+
+      <div className="story-body">
+        <div className="story-top-row">
+          <div
+            className="story-stars"
+            aria-label={`${item.rating} out of 5 stars`}
+          >
+            {Array.from({ length: item.rating }).map((_, idx) => (
+              <Star
+                key={idx}
+                size={15}
+                fill="#ffc900"
+                color="#ffc900"
+              />
+            ))}
+          </div>
+          <Quote size={20} className="story-quote-icon" />
+        </div>
+
+        <p className="story-review">“{item.review}”</p>
+
+        <div className="story-footer">
+          <div>
+            <h3>{item.name}</h3>
+            <span className="story-meta">
+              <MapPin size={13} />
+              {item.location}
+            </span>
+          </div>
+
+          <span className="story-date">
+            <CalendarDays size={13} />
+            {item.purchaseDate}
+          </span>
+        </div>
+      </div>
+    </article>
+  );
+};
+
 const Home = () => {
+  const navigate = useNavigate();
+  const homeRef = useRef(null);
+  const heroRef = useRef(null);
   const [activeTab, setActiveTab] = useState("buy");
-  const [favorites, setFavorites] = useState([3]);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const shouldReduceMotion = useReducedMotion();
+
+  const heroFilter = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ["blur(0px)", "blur(10px)"]
+  );
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
+  const heroContentY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
+  const [liveCars, setLiveCars] = useState([]);
 
   const [filters, setFilters] = useState({
     brand: "",
@@ -105,82 +212,65 @@ const Home = () => {
     location: "",
   });
 
-  const brandOptions = [
-    { value: "Maruti Suzuki", label: "Maruti Suzuki" },
-    { value: "Hyundai", label: "Hyundai" },
-    { value: "Tata", label: "Tata" },
-    { value: "Honda", label: "Honda" },
-    { value: "Kia", label: "Kia" },
-    { value: "BMW", label: "BMW" },
-  ];
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/cars?limit=50")
+      .then((res) => {
+        if (active && res.data?.success) {
+          setLiveCars(res.data.cars || []);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const modelsByBrand = {
-    "Maruti Suzuki": ["Swift", "Baleno", "Brezza"],
-    Hyundai: ["Creta", "Venue", "i20"],
-    Tata: ["Nexon", "Harrier", "Punch"],
-    Honda: ["City", "Elevate", "Amaze"],
-    Kia: ["Seltos", "Sonet", "Carens"],
-    BMW: ["3 Series", "X1", "X5"],
-  };
+  const brandOptions = useMemo(() => {
+    const uniqueBrands = Array.from(
+      new Set(liveCars.map((c) => c.brand?.trim()).filter(Boolean))
+    ).sort();
+    const list =
+      uniqueBrands.length > 0
+        ? uniqueBrands
+        : ["Maruti Suzuki", "Hyundai", "Tata", "Honda", "Kia", "BMW"];
+    return list.map((b) => ({ value: b, label: b }));
+  }, [liveCars]);
 
-  const allModels = ["Creta", "Nexon", "Swift", "City", "Seltos", "3 Series"];
+  const modelOptions = useMemo(() => {
+    const matchingCars = filters.brand
+      ? liveCars.filter(
+          (c) =>
+            c.brand?.trim().toLowerCase() ===
+            filters.brand.trim().toLowerCase()
+        )
+      : liveCars;
 
-  const modelOptions = (
-    filters.brand ? modelsByBrand[filters.brand] || [] : allModels
-  ).map((m) => ({ value: m, label: m }));
+    const uniqueModels = Array.from(
+      new Set(matchingCars.map((c) => c.model?.trim()).filter(Boolean))
+    ).sort();
+
+    return uniqueModels.map((m) => ({ value: m, label: m }));
+  }, [liveCars, filters.brand]);
 
   const priceOptions = [
     { value: "0-500000", label: "Below ₹5 Lakh" },
     { value: "500000-1000000", label: "₹5 - 10 Lakh" },
     { value: "1000000-2000000", label: "₹10 - 20 Lakh" },
-    { value: "2000000-5000000", label: "Above ₹20 Lakh" },
+    { value: "2000000-", label: "Above ₹20 Lakh" },
   ];
 
-  const locationOptions = [
-    { value: "Delhi", label: "Delhi" },
-    { value: "Mumbai", label: "Mumbai" },
-    { value: "Bangalore", label: "Bangalore" },
-    { value: "Chandigarh", label: "Chandigarh" },
-  ];
-
-  const cars = [
-    {
-      id: 1,
-      name: "Hyundai Creta",
-      price: "₹ 15,50,000",
-      year: "2022",
-      fuel: "Petrol",
-      km: "32,000 km",
-      image: `${assest.photo1}`,
-    },
-    {
-      id: 2,
-      name: "Honda City",
-      price: "₹ 12,20,000",
-      year: "2021",
-      fuel: "Petrol",
-      km: "28,000 km",
-      image: `${assest.photo2}`,
-    },
-    {
-      id: 3,
-      name: "Tata Nexon",
-      price: "₹ 9,80,000",
-      year: "2022",
-      fuel: "Diesel",
-      km: "40,000 km",
-      image: `${assest.photo3}`,
-    },
-    {
-      id: 4,
-      name: "Kia Seltos",
-      price: "₹ 16,75,000",
-      year: "2023",
-      fuel: "Petrol",
-      km: "18,000 km",
-      image: `${assest.photo4}`,
-    },
-  ];
+  const locationOptions = useMemo(() => {
+    const uniqueCities = Array.from(
+      new Set(liveCars.map((c) => c.city?.trim()).filter(Boolean))
+    ).sort();
+    const list =
+      uniqueCities.length > 0
+        ? uniqueCities
+        : ["Delhi", "Mumbai", "Bangalore", "Chandigarh"];
+    return list.map((city) => ({ value: city, label: city }));
+  }, [liveCars]);
 
   const categories = [
     {
@@ -203,12 +293,6 @@ const Home = () => {
   }
   ]
 
-  const toggleFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
   const handleSelectChange = (name, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -218,25 +302,95 @@ const Home = () => {
   };
 
   const handleSearch = () => {
-    console.log("Selected Filters:", filters);
+    const params = new URLSearchParams();
+    if (filters.brand) params.set("brand", filters.brand);
+    if (filters.model) params.set("search", filters.model);
+    if (filters.location) params.set("city", filters.location);
+
+    if (filters.price) {
+      const [minPrice, maxPrice] = filters.price.split("-");
+      if (minPrice) params.set("minPrice", minPrice);
+      if (maxPrice) params.set("maxPrice", maxPrice);
+    }
+
+    const queryString = params.toString();
+    navigate(queryString ? `/buy-cars?${queryString}` : "/buy-cars");
   };
 
-  return (
-    <main className="home-page">
-      {/* ================= HERO SECTION ================= */}
-      {/* ================= HERO SECTION ================= */}
-<section className="hero-section">
+  useEffect(() => {
+    const root = homeRef.current;
+    if (!root) return;
 
-  <div
+    const sectionTargets = root.querySelectorAll(
+      ".car-search-section, .features-section, .stories-header, .category-section .section-heading, .how-section .section-title-center, .why-content, .testimonial-section .section-title-center, .seller-cta"
+    );
+
+    const cardGroups = [
+      ".features-section .feature-item",
+      ".category-grid .category-card",
+      ".how-grid .how-card",
+      ".why-stats .stat-card",
+      ".testimonial-grid .testimonial-card",
+    ];
+
+    const allTargets = [];
+
+    sectionTargets.forEach((el) => {
+      el.classList.add("gs-reveal");
+      allTargets.push(el);
+    });
+
+    cardGroups.forEach((selector) => {
+      root.querySelectorAll(selector).forEach((el, idx) => {
+        el.classList.add("gs-reveal");
+        el.style.setProperty("--reveal-delay", `${Math.min(idx * 90, 360)}ms`);
+        allTargets.push(el);
+      });
+    });
+
+    if (!("IntersectionObserver" in window)) {
+      allTargets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+
+    allTargets.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <main ref={homeRef} className="home-page">
+      {/* ================= HERO SECTION ================= */}
+      {/* ================= HERO SECTION ================= */}
+<section ref={heroRef} className="hero-section">
+
+  <motion.div
     className="hero-bg-image"
     style={{
       backgroundImage: `url(${carPhoto2})`,
+      filter: heroFilter,
+      scale: heroScale,
     }}
   />
 
   <div className="hero-overlay" />
 
-  <div className="hero-container">
+  <motion.div
+    className="hero-container"
+    style={{ y: heroContentY, opacity: heroOpacity }}
+  >
 
     {/* Hero Content */}
     <div className="hero-content">
@@ -298,7 +452,7 @@ const Home = () => {
 
     </div>
 
-  </div>
+  </motion.div>
 </section>
 
       {/* ================= CAR SEARCH ================= */}
@@ -436,61 +590,23 @@ const Home = () => {
   </div>
 </section>
 
-      {/* ================= FEATURED CARS ================= */}
-      <section className="featured-section">
-        <div className="featured-header">
-          <h2>Featured Cars</h2>
-          <a href="/buy-cars">
-            View All Cars
-            <ArrowRight size={18} />
-          </a>
-        </div>
+      {/* ================= REAL STORIES, REAL CONNECTIONS ================= */}
+      <section className="stories-section">
+        <div className="stories-container">
+          <div className="stories-header">
+            <span className="stories-kicker">CUSTOMER STORIES</span>
+            <h2>Real Stories, Real Connections</h2>
+            <p>
+              Discover the experiences of customers who found their dream cars
+              with GearSwap.
+            </p>
+          </div>
 
-        <div className="cars-grid">
-          {cars.map((car, index) => (
-            <div
-              className={`car-card ${index >= 2 ? "dark-side-card" : ""}`}
-              key={car.id}
-            >
-              <div className="car-image">
-                <img src={car.image} alt={car.name} />
-                <button
-                  className={`favorite-btn ${
-                    favorites.includes(car.id) ? "favorited" : ""
-                  }`}
-                  onClick={() => toggleFavorite(car.id)}
-                  aria-label="Toggle favourite"
-                >
-                  <Heart
-                    size={20}
-                    fill={favorites.includes(car.id) ? "currentColor" : "none"}
-                  />
-                </button>
-              </div>
-
-              <div className="car-info">
-                <div className="car-title-price">
-                  <h3>{car.name}</h3>
-                  <h3>{car.price}</h3>
-                </div>
-
-                <div className="car-specifications">
-                  <span>
-                    <CalendarDays size={14} />
-                    {car.year}
-                  </span>
-                  <span>
-                    <Fuel size={14} />
-                    {car.fuel}
-                  </span>
-                  <span>
-                    <Gauge size={14} />
-                    {car.km}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+          <div className="stories-grid">
+            {TESTIMONIALS.map((item, index) => (
+              <TestimonialCard key={item.id} item={item} index={index} />
+            ))}
+          </div>
         </div>
       </section>
 

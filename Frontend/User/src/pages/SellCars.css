@@ -162,7 +162,7 @@
 
 .sell-main {
   width: min(1050px, 92%);
-  margin: 30px auto 0px auto ;
+  margin: 40px auto 56px auto;
 }
 
 /* ================= PROGRESS ================= */
@@ -292,7 +292,7 @@
   border: 1px solid rgba(8, 9, 11, 0.12);
   border-radius: 18px;
   box-shadow: 0 8px 30px rgba(8, 9, 11, 0.08);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .sell-step {
@@ -742,7 +742,265 @@
   }
 }
 
+/* =========================================
+   SELLING BENEFITS & HOW IT WORKS
+========================================= */
+
+.sell-why-section {
+  background: #f5f3ef;
+  padding: 58px 7.2% 32px;
+  color: #08090b;
+}
+
+.sell-how-it-works {
+  background: #08090b;
+  padding: 64px 7.2% 72px;
+  color: #f5f3ef;
+}
+
+.sell-section-container {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.sell-section-heading {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 36px;
+}
+
+.sell-section-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ffc900;
+  color: #08090b;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+.sell-section-heading h2 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 800;
+}
+
+.sell-section-heading p {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.78;
+  line-height: 1.6;
+}
+
+.sell-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sell-benefit-card {
+  background: #ffffff;
+  border: 1px solid rgba(8, 9, 11, 0.1);
+  border-radius: 16px;
+  padding: 22px 18px;
+  box-shadow: 0 6px 20px rgba(8, 9, 11, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sell-benefit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(8, 9, 11, 0.1);
+}
+
+.sell-benefit-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #08090b;
+  color: #ffc900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.sell-benefit-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.sell-benefit-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #555752;
+}
+
+.sell-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.sell-how-card {
+  position: relative;
+  background: #111317;
+  border: 1px solid rgba(245, 243, 239, 0.12);
+  border-radius: 18px;
+  padding: 24px 20px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sell-how-card:hover {
+  border-color: #ffc900;
+  transform: translateY(-3px);
+}
+
+.sell-how-num {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 26px;
+  font-weight: 800;
+  color: rgba(255, 201, 0, 0.24);
+}
+
+.sell-how-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #ffc900;
+  color: #08090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.sell-how-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #f5f3ef;
+}
+
+.sell-how-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(245, 243, 239, 0.72);
+}
+
+@media (max-width: 1120px) {
+  .sell-benefits-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sell-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .sell-benefits-grid,
+  .sell-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 
 
 
+
+
+/* Listing Credit Banner */
+.sell-credit-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  margin: 20px;
+  border-radius: 12px;
+  background: #08090b;
+  color: #f5f3ef;
+  border: 1px solid rgba(255, 201, 0, 0.35);
+}
+
+.sell-credit-card.is-empty {
+  border-color: #ef4444;
+}
+
+.sell-credit-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sell-credit-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 201, 0, 0.16);
+  color: #ffc900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sell-credit-card.is-empty .sell-credit-icon {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.sell-credit-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #d4d4d8;
+  margin-top: 2px;
+}
+
+.sell-credit-nums b {
+  color: #ffc900;
+}
+
+.sell-credit-warning {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+.sell-credit-buy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: none;
+  border-radius: 9px;
+  background: #ffc900;
+  color: #08090b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .sell-credit-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sell-credit-buy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

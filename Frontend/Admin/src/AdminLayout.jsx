@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Tags,
   ChartNoAxesCombined,
+  CreditCard,
   UserRound,
   Settings,
   LogOut,
@@ -18,10 +19,14 @@ import {
 } from "lucide-react";
 
 import "./AdminLayout.css";
+import { adminRequest } from "./utils/adminApi";
+import { useAdminToast } from "./context/AdminToastContext";
+import DateTime from "./components/DateTime/DateTime";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useAdminToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const menuItems = [
@@ -55,11 +60,22 @@ const AdminLayout = () => {
       path: "/admin/analytics",
       icon: ChartNoAxesCombined,
     },
+    {
+      name: "Packages & Payments",
+      path: "/admin/packages-payments",
+      icon: CreditCard,
+    },
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    navigate("/admin/login");
+  const handleLogout = async () => {
+    try {
+      await adminRequest("/admin/logout", { method: "POST" });
+      toast?.info("Admin logged out.");
+    } catch {
+      // ignore
+    } finally {
+      navigate("/admin/login");
+    }
   };
 
   const handleNavigation = (path) => {
@@ -170,17 +186,19 @@ const AdminLayout = () => {
               <Menu size={23} />
             </button>
 
-            <div className="admin-search">
+            {/* <div className="admin-search">
               <Search size={18} />
               <input
                 type="text"
                 placeholder="Search anything..."
               />
-            </div>
+            </div> */}
 
           </div>
-
+ 
           <div className="admin-navbar-right">
+
+            <DateTime />
 
             {/* <button className="admin-notification">
               <Bell size={20} />
@@ -194,7 +212,7 @@ const AdminLayout = () => {
 
               <div>
                 <h4>Admin</h4>
-                <p>Super Admin</p>
+                {/* <p>Super Admin</p> */}
               </div>
             </div>
 

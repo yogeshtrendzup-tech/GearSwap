@@ -1,0 +1,111 @@
+.gs-notif-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.gs-notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gs-notif-card {
+  background: #ffffff;
+  border: 1px solid rgba(8, 9, 11, 0.08);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  gap: 16px;
+  box-shadow: 0 6px 18px rgba(8, 9, 11, 0.04);
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.gs-notif-card.unread {
+  border-left: 4px solid #ffc900;
+  background: #fffdf5;
+}
+
+.gs-notif-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #f5f3ef;
+  color: #08090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gs-notif-card.unread .gs-notif-icon-wrap {
+  background: #ffc900;
+}
+
+.gs-notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gs-notif-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.gs-notif-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gs-notif-title-group h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.gs-unread-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #08090b;
+  color: #ffc900;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gs-notif-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #666862;
+}
+
+.gs-notif-text {
+  margin: 0 0 12px;
+  font-size: 13.8px;
+  line-height: 1.5;
+  color: #3f413d;
+}
+
+.gs-notif-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gs-notif-actions .gs-del-action {
+  margin-left: 0;
+}
+
+@media (max-width: 600px) {
+  .gs-notif-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+}

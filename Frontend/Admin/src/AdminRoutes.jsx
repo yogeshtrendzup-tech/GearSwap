@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import AdminLayout from "./AdminLayout.jsx";
+import ProtectedAdminRoute from "./components/ProtectedAdminRoute.jsx";
 
 import AdminLogin from "./pages/AdminLogin/AdminLogin.jsx";
 import AdminDashboard from "./pages/Dashboard/AdminDashboard.jsx";
@@ -10,6 +11,7 @@ import ManageUsers from "./pages/ManageUsers/ManageUsers";
 import ManageEnquiries from "./pages/ManageEnquiries/ManageEnquiries";
 import Categories from "./pages/Categories/Categories.jsx"
 import Analytics from "./pages/Analytics/Analytics.jsx";
+import PackagesPayments from "./pages/PackagesPayments/PackagesPayments.jsx";
 
 const AdminRoutes = () => {
   return (
@@ -28,7 +30,14 @@ const AdminRoutes = () => {
       />
 
       {/* Admin Layout */}
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route
+        path="/admin"
+        element={
+          <ProtectedAdminRoute>
+            <AdminLayout />
+          </ProtectedAdminRoute>
+        }
+      >
 
         <Route
           index
@@ -57,6 +66,7 @@ const AdminRoutes = () => {
 
         <Route path="categories" element={<Categories/>}/> 
         <Route path="analytics" element={<Analytics /> }/>
+        <Route path="packages-payments" element={<PackagesPayments />} />
 
       </Route>
 

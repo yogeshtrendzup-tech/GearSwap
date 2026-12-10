@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   CarFront,
   ChevronRight,
@@ -10,33 +11,90 @@ import {
   User,
   IndianRupee,
   ImagePlus,
+  Zap,
+  ShieldCheck,
+  Sparkles,
+  MessageSquare,
+  SlidersHorizontal,
+  ClipboardCheck,
+  Camera,
+  BadgeCheck,
+  Coins,
+  CreditCard,
+  AlertTriangle,
 } from "lucide-react";
+import { toast } from "react-toastify";
 
 import "./SellCars.css";
+import CustomSelect from "../components/CustomSelect";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
+import { useDashboard } from "../context/DashboardContext";
 
 const SellCar = () => {
+  const { isAuthenticated, user } = useAuth();
+  const { addListing, credits } = useDashboard();
+  const hasCredits = !isAuthenticated || (credits?.totalAvailableCredits ?? 0) > 0;
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [step, setStep] = useState(1);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     brand: "",
     model: "",
+    category: "",
     variant: "",
     year: "",
     km: "",
     fuel: "",
     transmission: "",
     ownership: "",
+    description: "",
     price: "",
     negotiable: false,
     city: "",
     state: "",
     pincode: "",
-    name: "",
-    phone: "",
-    email: "",
+    name: user?.name || "",
+    phone: user?.phone || "",
+    email: user?.email || "",
   });
 
   const [images, setImages] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    setCategoriesLoading(true);
+    api
+      .get("/categories")
+      .then((res) => {
+        if (active) setCategories(res.data?.categories || []);
+      })
+      .catch(() => {
+        if (active) toast.error("Failed to load car categories.");
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || user.name || "",
+        phone: prev.phone || user.phone || "",
+        email: prev.email || user.email || "",
+      }));
+    }
+  }, [user]);
 
   const updateField = (field, value) => {
     setFormData((prev) => ({
@@ -60,7 +118,83 @@ const SellCar = () => {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const validateStep = (currentStep) => {
+    const currentYear = new Date().getFullYear();
+
+    if (currentStep === 1) {
+      if (!formData.brand.trim()) {
+        toast.error("Please enter the car brand.");
+        return false;
+      }
+      if (!formData.model.trim()) {
+        toast.error("Please enter the car model.");
+        return false;
+      }
+      if (!formData.category) {
+        toast.error("Please select a car category.");
+        return false;
+      }
+      const yearNum = Number(formData.year);
+      if (!formData.year || Number.isNaN(yearNum) || yearNum < 1990 || yearNum > currentYear) {
+        toast.error(`Please enter a valid manufacturing year (1990 - ${currentYear}).`);
+        return false;
+      }
+      if (formData.km === "" || Number(formData.km) < 0) {
+        toast.error("Please enter valid kilometres driven.");
+        return false;
+      }
+      if (!formData.fuel) {
+        toast.error("Please select the fuel type.");
+        return false;
+      }
+      if (!formData.transmission) {
+        toast.error("Please select the transmission.");
+        return false;
+      }
+      if (!formData.ownership) {
+        toast.error("Please select the ownership.");
+        return false;
+      }
+      return true;
+    }
+
+    if (currentStep === 2) {
+      if (!formData.price || Number(formData.price) <= 0) {
+        toast.error("Please enter a valid expected selling price.");
+        return false;
+      }
+      return true;
+    }
+
+    if (currentStep === 3) {
+      if (!formData.city.trim()) {
+        toast.error("Please enter your city.");
+        return false;
+      }
+      if (!formData.state) {
+        toast.error("Please select your state.");
+        return false;
+      }
+      if (!/^\d{6}$/.test(formData.pincode.trim())) {
+        toast.error("Please enter a valid 6-digit pincode.");
+        return false;
+      }
+      return true;
+    }
+
+    if (currentStep === 4) {
+      if (images.length === 0) {
+        toast.error("Please upload at least one car photo.");
+        return false;
+      }
+      return true;
+    }
+
+    return true;
+  };
+
   const nextStep = () => {
+    if (!validateStep(step)) return;
     if (step < 5) {
       setStep((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -74,13 +208,74 @@ const SellCar = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Car Listing:", formData);
-    console.log("Images:", images);
+    if (!isAuthenticated) {
+      toast.info("Please login to submit your car listing.");
+      navigate("/login", { state: { from: location } });
+      return;
+    }
 
-    alert("Your car listing has been submitted!");
+    if (
+      !formData.brand ||
+      !formData.model.trim() ||
+      !formData.category ||
+      !formData.year ||
+      formData.km === "" ||
+      !formData.fuel ||
+      !formData.transmission ||
+      !formData.ownership ||
+      !formData.price ||
+      !formData.city.trim() ||
+      !formData.state
+    ) {
+      toast.error("Please complete all required car, price, and location fields.");
+      return;
+    }
+
+    if (images.length === 0) {
+      toast.error("Please upload at least one car photo.");
+      setStep(4);
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      const payload = new FormData();
+      payload.append("brand", formData.brand);
+      payload.append("model", formData.model.trim());
+      payload.append("category", formData.category);
+      payload.append("year", formData.year);
+      payload.append("price", formData.price);
+      payload.append("km", formData.km);
+      payload.append("fuel", formData.fuel);
+      payload.append("transmission", formData.transmission);
+      payload.append("ownership", formData.ownership);
+      payload.append(
+        "registrationLocation",
+        `${formData.city.trim()}, ${formData.state}`
+      );
+      payload.append("city", formData.city.trim());
+      payload.append(
+        "description",
+        formData.description.trim() ||
+          `${formData.year} ${formData.brand} ${formData.model} ${formData.variant || ""} in ${formData.city}.`.trim()
+      );
+      images.forEach((img) => {
+        if (img.file) payload.append("images", img.file);
+      });
+
+      await addListing(payload);
+      toast.success("Car listing submitted! Status: Pending Approval.");
+      navigate("/user/listings");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to submit car listing."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -127,6 +322,61 @@ const SellCar = () => {
         </div>
       </section>
 
+      {/* SELLING BENEFITS SECTION */}
+      <section className="sell-why-section">
+        <div className="sell-section-container">
+          <div className="sell-section-heading">
+            <span className="sell-section-tag">WHY SELL ON GEARSWAP</span>
+            <h2>Everything You Need to Sell Confidently</h2>
+            <p>
+              Built for car owners who want speed, verified buyers, and zero
+              hassle.
+            </p>
+          </div>
+
+          <div className="sell-benefits-grid">
+            {[
+              {
+                icon: Zap,
+                title: "Sell Your Car Faster",
+                desc: "Structured listings and instant search visibility help your car get noticed quickly.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Reach Genuine Buyers",
+                desc: "Connect directly with verified, high-intent buyers looking for their next ride.",
+              },
+              {
+                icon: Sparkles,
+                title: "Free Initial Listings",
+                desc: "Post your vehicle with multiple high-res photos at zero upfront listing cost.",
+              },
+              {
+                icon: MessageSquare,
+                title: "Secure Enquiry Management",
+                desc: "Review and respond to all buyer messages safely from your GearSwap dashboard.",
+              },
+              {
+                icon: SlidersHorizontal,
+                title: "Easy Listing Management",
+                desc: "Edit details, track approval status, or mark your car as sold in one click.",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div className="sell-benefit-card" key={item.title}>
+                  <div className="sell-benefit-icon">
+                    <Icon size={22} />
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* MAIN */}
       <main className="sell-main">
 
@@ -163,6 +413,38 @@ const SellCar = () => {
         </div>
 
         <form className="sell-form" onSubmit={handleSubmit}>
+          {isAuthenticated && (
+            <div className={`sell-credit-card ${!hasCredits ? "is-empty" : ""}`}>
+              <div className="sell-credit-info">
+                <div className="sell-credit-icon">
+                  {hasCredits ? <Coins size={20} /> : <AlertTriangle size={20} />}
+                </div>
+                <div>
+                  <strong>Listing Credits Balance</strong>
+                  <div className="sell-credit-nums">
+                    <span>Free: <b>{credits?.freeListingCredits ?? 0}</b></span>
+                    <span>•</span>
+                    <span>Paid: <b>{credits?.paidListingCredits ?? 0}</b></span>
+                    <span>•</span>
+                    <span>Total: <b>{credits?.totalAvailableCredits ?? 0}</b></span>
+                  </div>
+                  {!hasCredits && (
+                    <p className="sell-credit-warning">
+                      You have 0 listing credits left. Buy a package to submit more cars.
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="sell-credit-buy-btn"
+                onClick={() => navigate("/user/buy-credits")}
+              >
+                <CreditCard size={15} />
+                {hasCredits ? "Buy Credits" : "Buy Listing Credits"}
+              </button>
+            </div>
+          )}
 
           {/* STEP 1 */}
           {step === 1 && (
@@ -186,24 +468,14 @@ const SellCar = () => {
                 <div className="form-group">
                   <label>Brand *</label>
 
-                  <select
+                  <input
+                    type="text"
+                    placeholder="e.g. Hyundai, Tata, Maruti Suzuki"
                     value={formData.brand}
                     onChange={(e) =>
                       updateField("brand", e.target.value)
                     }
-                  >
-                    <option value="">Select Brand</option>
-                    <option>Maruti Suzuki</option>
-                    <option>Hyundai</option>
-                    <option>Tata</option>
-                    <option>Honda</option>
-                    <option>Kia</option>
-                    <option>Mahindra</option>
-                    <option>Toyota</option>
-                    <option>BMW</option>
-                    <option>Mercedes-Benz</option>
-                    <option>Audi</option>
-                  </select>
+                  />
                 </div>
 
                 <div className="form-group">
@@ -216,6 +488,25 @@ const SellCar = () => {
                     onChange={(e) =>
                       updateField("model", e.target.value)
                     }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Car Category *</label>
+
+                  <CustomSelect
+                    value={formData.category}
+                    onChange={(val) => updateField("category", val)}
+                    placeholder={
+                      categoriesLoading
+                        ? "Loading categories..."
+                        : "Select Car Category"
+                    }
+                    disabled={categoriesLoading}
+                    options={categories.map((cat) => ({
+                      value: cat._id,
+                      label: cat.name,
+                    }))}
                   />
                 </div>
 
@@ -235,21 +526,16 @@ const SellCar = () => {
                 <div className="form-group">
                   <label>Manufacturing Year *</label>
 
-                  <select
+                  <input
+                    type="number"
+                    min="1990"
+                    max={new Date().getFullYear()}
+                    placeholder="e.g. 2022"
                     value={formData.year}
                     onChange={(e) =>
                       updateField("year", e.target.value)
                     }
-                  >
-                    <option value="">Select Year</option>
-
-                    {Array.from(
-                      { length: 20 },
-                      (_, i) => 2026 - i
-                    ).map((year) => (
-                      <option key={year}>{year}</option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
                 <div className="form-group">
@@ -268,57 +554,61 @@ const SellCar = () => {
                 <div className="form-group">
                   <label>Fuel Type *</label>
 
-                  <select
+                  <CustomSelect
                     value={formData.fuel}
-                    onChange={(e) =>
-                      updateField("fuel", e.target.value)
-                    }
-                  >
-                    <option value="">Select Fuel</option>
-                    <option>Petrol</option>
-                    <option>Diesel</option>
-                    <option>CNG</option>
-                    <option>Electric</option>
-                    <option>Hybrid</option>
-                  </select>
+                    onChange={(val) => updateField("fuel", val)}
+                    placeholder="Select Fuel"
+                    options={["Petrol", "Diesel", "CNG", "Electric", "Hybrid"]}
+                  />
                 </div>
 
                 <div className="form-group">
                   <label>Transmission *</label>
 
-                  <select
+                  <CustomSelect
                     value={formData.transmission}
-                    onChange={(e) =>
-                      updateField(
-                        "transmission",
-                        e.target.value
-                      )
-                    }
-                  >
-                    <option value="">Select Transmission</option>
-                    <option>Manual</option>
-                    <option>Automatic</option>
-                  </select>
+                    onChange={(val) => updateField("transmission", val)}
+                    placeholder="Select Transmission"
+                    options={["Manual", "Automatic"]}
+                  />
                 </div>
 
                 <div className="form-group">
                   <label>Ownership *</label>
 
-                  <select
+                  <CustomSelect
                     value={formData.ownership}
+                    onChange={(val) => updateField("ownership", val)}
+                    placeholder="Select Ownership"
+                    options={[
+                      "1st Owner",
+                      "2nd Owner",
+                      "3rd Owner",
+                      "4th+ Owner",
+                    ]}
+                  />
+                </div>
+
+                <div className="form-group" style={{ gridColumn: "1 / -1" }}>
+                  <label>Description</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Mention service history, condition, insurance validity, and key highlights..."
+                    value={formData.description}
                     onChange={(e) =>
-                      updateField(
-                        "ownership",
-                        e.target.value
-                      )
+                      updateField("description", e.target.value)
                     }
-                  >
-                    <option value="">Select Ownership</option>
-                    <option>1st Owner</option>
-                    <option>2nd Owner</option>
-                    <option>3rd Owner</option>
-                    <option>4th Owner or More</option>
-                  </select>
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      padding: "12px 14px",
+                      borderRadius: "10px",
+                      border: "1px solid rgba(8, 9, 11, 0.16)",
+                      fontFamily: "inherit",
+                      fontSize: "14px",
+                      resize: "vertical",
+                    }}
+                  />
                 </div>
 
               </div>
@@ -417,22 +707,14 @@ const SellCar = () => {
                 <div className="form-group">
                   <label>State *</label>
 
-                  <select
+                  <input
+                    type="text"
+                    placeholder="e.g. Delhi, Maharashtra, Gujarat"
                     value={formData.state}
                     onChange={(e) =>
                       updateField("state", e.target.value)
                     }
-                  >
-                    <option value="">Select State</option>
-                    <option>Delhi</option>
-                    <option>Haryana</option>
-                    <option>Uttar Pradesh</option>
-                    <option>Maharashtra</option>
-                    <option>Karnataka</option>
-                    <option>Punjab</option>
-                    <option>Rajasthan</option>
-                    <option>Gujarat</option>
-                  </select>
+                  />
                 </div>
 
                 <div className="form-group">
@@ -677,8 +959,13 @@ const SellCar = () => {
               <button
                 type="submit"
                 className="submit-listing-btn"
+                disabled={submitting || !hasCredits}
               >
-                List My Car
+                {submitting
+                  ? "Submitting..."
+                  : !hasCredits
+                  ? "No Credits Available"
+                  : "List My Car"}
                 <Check size={18} />
               </button>
             )}
@@ -687,6 +974,61 @@ const SellCar = () => {
 
         </form>
       </main>
+
+      {/* HOW IT WORKS SECTION */}
+      <section className="sell-how-it-works">
+        <div className="sell-section-container">
+          <div className="sell-section-heading">
+            <span className="sell-section-tag">HOW IT WORKS</span>
+            <h2>From Listing to Sale in 4 Simple Steps</h2>
+            <p>
+              Our streamlined process keeps you in complete control from day
+              one.
+            </p>
+          </div>
+
+          <div className="sell-steps-grid">
+            {[
+              {
+                num: "01",
+                icon: ClipboardCheck,
+                title: "Add Car Details",
+                desc: "Choose your category, brand, model, pricing, and key vehicle specs.",
+              },
+              {
+                num: "02",
+                icon: Camera,
+                title: "Upload Clear Photos",
+                desc: "Add exterior and interior photos so buyers can inspect your car.",
+              },
+              {
+                num: "03",
+                icon: BadgeCheck,
+                title: "Admin Verification",
+                desc: "Our team reviews your submission quickly to keep the marketplace trusted.",
+              },
+              {
+                num: "04",
+                icon: MessageSquare,
+                title: "Connect & Sell",
+                desc: "Manage buyer enquiries in your dashboard and mark your car as sold.",
+              },
+            ].map((s) => {
+              const Icon = s.icon;
+              return (
+                <div className="sell-how-card" key={s.num}>
+                  <span className="sell-how-num">{s.num}</span>
+                  <div className="sell-how-icon">
+                    <Icon size={22} />
+                  </div>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

@@ -619,6 +619,139 @@
   color: #555;
 }
 
+/* Pie Charts */
+
+.pie-chart-container {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.pie-svg-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pie-svg {
+  width: 170px;
+  height: 170px;
+  overflow: visible;
+}
+
+.pie-slice {
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  transform-origin: center;
+}
+
+.pie-slice:hover,
+.pie-slice.is-hovered {
+  transform: scale(1.04);
+  opacity: 0.92;
+}
+
+.pie-hover-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: #f5f3ef;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #08090b;
+  min-height: 28px;
+}
+
+.pie-legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pie-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  font-size: 13px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.pie-legend-item:hover,
+.pie-legend-item.is-hovered {
+  background: #fff9df;
+  border-color: #ffc900;
+}
+
+.pie-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pie-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pie-legend-label {
+  font-weight: 600;
+  color: #08090b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pie-legend-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pie-legend-right strong {
+  color: #08090b;
+  font-weight: 700;
+}
+
+.pie-legend-right span {
+  color: #777;
+  font-size: 12px;
+}
+
+.pie-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 16px;
+  color: #888;
+  font-size: 13px;
+}
+
+.pie-empty-ring {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #f5f3ef;
+  border: 2px dashed #dcd8cf;
+}
+
 /* Responsive */
 
 @media (max-width: 1200px) {
@@ -670,6 +803,15 @@
   .revenue-chart,
   .user-growth-chart {
     height: 210px;
+  }
+
+  .pie-chart-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pie-svg-wrap {
+    margin: 0 auto;
   }
 }
 

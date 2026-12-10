@@ -1,459 +1,333 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
   CarFront,
-  Heart,
+  CheckCircle2,
+  Clock,
   MessageSquare,
-  UserRound,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-  Plus,
-  Eye,
+  Heart,
+  PlusCircle,
+  MapPin,
+  CalendarDays,
   ArrowRight,
-  CheckCircle,
-  ChevronRight,
+  Bell,
   Pencil,
+  RefreshCw,
 } from "lucide-react";
-
-import MyListings from "./Mylistings/MyListing";
-import MyFavorites from "./MyFavorites/MyFavorites";
+import { useDashboard } from "../../context/DashboardContext";
+import { useAuth } from "../../context/AuthContext";
+import {
+  formatINR,
+  formatDate,
+  formatDateTime,
+  DEFAULT_CAR_IMAGE,
+} from "../../utils/formatters";
 import "./Dashboard.css";
-import MyEnquiries from "./MyEnquiries/MyEnquiries";
-import MyProfile from "./MyProfile/MyProfile";
+
+const statusClass = (status) => {
+  switch (status) {
+    case "Active":
+    case "Responded":
+      return "badge-success";
+    case "Pending Approval":
+    case "New":
+      return "badge-warning";
+    case "Rejected":
+      return "badge-danger";
+    case "Sold":
+    case "Closed":
+      return "badge-neutral";
+    default:
+      return "badge-neutral";
+  }
+};
 
 const Dashboard = () => {
+  const { user } = useAuth();
+  const {
+    stats,
+    recentListings,
+    recentEnquiries,
+    recentNotifications,
+    loading,
+    error,
+    refreshDashboard,
+  } = useDashboard();
   const navigate = useNavigate();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState("Dashboard");
-
-  // SIDEBAR MENU ITEMS
-  const menuItems = [
-    { name: "Dashboard", icon: LayoutDashboard },
-    { name: "My Listings", icon: CarFront },
-    { name: "My Favorites", icon: Heart },
-    { name: "My Enquiries", icon: MessageSquare },
-    { name: "My Profile", icon: UserRound },
-   
-  ];
-
-  // DASHBOARD STATISTICS
-  const stats = [
+  const summaryCards = [
     {
-      title: "My Listings",
-      value: "03",
+      label: "Total Listings",
+      count: stats.totalListings,
+      description: "All vehicles you have posted",
       icon: CarFront,
-      className: "stat-yellow",
+      accent: "yellow",
+      to: "/user/listings",
     },
     {
-      title: "My Favorites",
-      value: "08",
-      icon: Heart,
-      className: "stat-white",
+      label: "Active Listings",
+      count: stats.activeListings,
+      description: "Currently live on marketplace",
+      icon: CheckCircle2,
+      accent: "white",
+      to: "/user/listings",
     },
     {
-      title: "My Enquiries",
-      value: "05",
+      label: "Pending Listings",
+      count: stats.pendingListings,
+      description: "Awaiting admin verification",
+      icon: Clock,
+      accent: "white",
+      to: "/user/listings",
+    },
+    {
+      label: "Total Enquiries",
+      count: stats.totalEnquiries,
+      description: "Messages from buyers & sellers",
       icon: MessageSquare,
-      className: "stat-white",
+      accent: "white",
+      to: "/user/enquiries",
     },
     {
-      title: "Total Views",
-      value: "276",
-      icon: Eye,
-      className: "stat-yellow",
+      label: "Favourite Cars",
+      count: stats.favouriteCars,
+      description: "Saved vehicles in your shortlist",
+      icon: Heart,
+      accent: "yellow",
+      to: "/user/favourites",
     },
   ];
-
-  // RECENT LISTINGS
-  const listings = [
-    {
-      id: 1,
-      name: "Hyundai Creta SX",
-      year: "2021",
-      fuel: "Petrol",
-      km: "42,000 km",
-      price: "₹15.25 Lakh",
-      status: "Active",
-      views: 128,
-      enquiries: 3,
-      image:
-        "https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?w=500",
-    },
-    {
-      id: 2,
-      name: "Maruti Suzuki Swift VXI",
-      year: "2020",
-      fuel: "Petrol",
-      km: "36,000 km",
-      price: "₹6.10 Lakh",
-      status: "Active",
-      views: 92,
-      enquiries: 2,
-      image:
-        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=500",
-    },
-    {
-      id: 3,
-      name: "Honda City ZX",
-      year: "2019",
-      fuel: "Petrol",
-      km: "58,000 km",
-      price: "₹9.75 Lakh",
-      status: "Sold",
-      views: 56,
-      enquiries: 0,
-      image:
-        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=500",
-    },
-  ];
-
-  // QUICK ACTIONS
-  const quickActions = [
-    { title: "Post a Car", icon: CarFront, highlight: true },
-    { title: "View Favorites", icon: Heart },
-    { title: "Check Enquiries", icon: MessageSquare },
-    { title: "Edit Profile", icon: UserRound },
-    { title: "Account Settings", icon: Settings },
-  ];
-
-  // SIDEBAR NAVIGATION
-  const handleMenuClick = (menuName) => {
-    setActiveMenu(menuName);
-    setSidebarOpen(false);
-  };
-
-  // QUICK ACTION NAVIGATION
-  const handleQuickAction = (title) => {
-    switch (title) {
-      case "Post a Car":
-        navigate("/sell-car");
-        break;
-
-      case "View Favorites":
-        handleMenuClick("My Favorites");
-        break;
-
-      case "Check Enquiries":
-        handleMenuClick("My Enquiries");
-        break;
-
-      case "Edit Profile":
-        handleMenuClick("My Profile");
-        break;
-
-      case "Account Settings":
-        handleMenuClick("Settings");
-        break;
-
-      default:
-        break;
-    }
-  };
-
-  // LOGOUT
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    navigate("/login");
-  };
 
   return (
-    <div className="dashboard-container">
-
-      {/* SIDEBAR */}
-      <aside
-        className={`dashboard-sidebar ${
-          sidebarOpen ? "sidebar-open" : ""
-        }`}
-      >
-        {/* LOGO */}
-        <div className="dashboard-logo">
-          <CarFront size={36} strokeWidth={2.5} />
-
-          <h2>
-            Gear<span>Swap</span>
-          </h2>
-
-          <button
-            className="close-sidebar"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <X size={22} />
-          </button>
+    <div className="gs-overview">
+      <div className="gs-page-head">
+        <div>
+          <h1>Dashboard Overview</h1>
+          <p>
+            Track your car listings, buyer enquiries, and marketplace activity
+            for {user?.name || "your account"}.
+          </p>
         </div>
 
-        {/* USER PROFILE */}
-        <div className="sidebar-profile">
-          <div className="profile-image-wrapper">
-            <img
-              src="https://i.pravatar.cc/150?img=12"
-              alt="User"
-            />
+        <Link to="/user/sell-car" className="gs-primary-btn">
+          <PlusCircle size={18} />
+          Sell a Car
+        </Link>
+      </div>
 
-            <span className="profile-edit-icon">
-              <Pencil size={13} />
-            </span>
+      {error && (
+        <div className="gs-error-banner">
+          <span>{error}</span>
+          <button
+            type="button"
+            className="gs-dark-btn"
+            onClick={refreshDashboard}
+          >
+            <RefreshCw size={14} /> Retry
+          </button>
+        </div>
+      )}
+
+      {/* 5 SUMMARY CARDS */}
+      <section className="gs-summary-grid" aria-label="Dashboard Summary">
+        {loading
+          ? Array.from({ length: 5 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="gs-skeleton"
+                style={{ height: "136px", borderRadius: "16px" }}
+              />
+            ))
+          : summaryCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <button
+                  key={card.label}
+                  type="button"
+                  onClick={() => navigate(card.to)}
+                  className={`gs-summary-card ${card.accent}`}
+                >
+                  <div className="gs-summary-top">
+                    <span className="gs-summary-icon">
+                      <Icon size={21} />
+                    </span>
+                    <span className="gs-summary-count">
+                      {String(card.count).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="gs-summary-body">
+                    <h3>{card.label}</h3>
+                    <p>{card.description}</p>
+                  </div>
+                </button>
+              );
+            })}
+      </section>
+
+      {/* RECENT LISTINGS */}
+      <section className="gs-panel">
+        <div className="gs-panel-head">
+          <div>
+            <h2>Recent Listings</h2>
+            <p>Your latest vehicles posted on GearSwap</p>
           </div>
-
-          <h3>Rahul Verma</h3>
-
-          <span className="verified-badge">
-            <CheckCircle size={14} />
-            Verified User
-          </span>
+          <Link to="/user/listings" className="gs-panel-link">
+            View All <ArrowRight size={15} />
+          </Link>
         </div>
 
-        {/* SIDEBAR NAVIGATION */}
-        <nav className="sidebar-navigation">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.name}
-                className={`sidebar-link ${
-                  activeMenu === item.name ? "active" : ""
-                }`}
-                onClick={() => handleMenuClick(item.name)}
-              >
-                <Icon size={21} />
-                <span>{item.name}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* LOGOUT */}
-        <div className="sidebar-logout">
-          <button
-            className="sidebar-link"
-            onClick={handleLogout}
-          >
-            <LogOut size={21} />
-            <span>Logout</span>
-          </button>
-        </div>
-
-        {/* SIDEBAR DECORATION */}
-        {/* <div className="sidebar-car-decoration">
-          <CarFront size={110} />
-        </div> */}
-      </aside>
-
-      {/* MAIN CONTENT */}
-      <main className="dashboard-main">
-
-        {/* TOP NAVBAR */}
-        <header className="dashboard-navbar">
-          <button
-            className="mobile-menu-btn"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          >
-            <Menu size={25} />
-          </button>
-
-          <div className="navbar-right">
-            <span className="dashboard-page-title">
-              {activeMenu}
-            </span>
+        {loading ? (
+          <div className="gs-recent-listings">
+            {[1, 2].map((i) => (
+              <div
+                key={i}
+                className="gs-skeleton"
+                style={{ height: "82px", borderRadius: "14px" }}
+              />
+            ))}
           </div>
-        </header>
+        ) : recentListings.length === 0 ? (
+          <div className="gs-empty-inline">
+            No listings yet. Post your first car to get started.
+          </div>
+        ) : (
+          <div className="gs-recent-listings">
+            {recentListings.map((car) => (
+              <div key={car._id} className="gs-recent-listing-row">
+                <img
+                  src={car.images?.[0] || DEFAULT_CAR_IMAGE}
+                  alt={car.name}
+                  className="gs-recent-car-img"
+                />
 
-        {/* DASHBOARD CONTENT */}
-        <section className="dashboard-content">
-
-          {/* =================================
-              DASHBOARD HOME
-          ================================= */}
-          {activeMenu === "Dashboard" && (
-            <>
-              {/* WELCOME SECTION */}
-              <div className="dashboard-welcome">
-                <div>
-                  <h1>
-                    Welcome back, Rahul!
-                  </h1>
-
-                  <p>
-                    Here's your GearSwap activity at a glance.
-                  </p>
+                <div className="gs-recent-car-info">
+                  <div className="gs-recent-car-title">
+                    <h4>{car.name}</h4>
+                    <span className={`gs-status-badge ${statusClass(car.status)}`}>
+                      {car.status}
+                    </span>
+                  </div>
+                  <div className="gs-recent-car-meta">
+                    <span className="gs-price-text">{formatINR(car.price)}</span>
+                    <span>
+                      <MapPin size={13} /> {car.city}
+                    </span>
+                    <span>
+                      <CalendarDays size={13} /> {formatDate(car.createdAt)}
+                    </span>
+                  </div>
                 </div>
 
                 <button
-                  className="post-car-btn"
-                  onClick={() => navigate("/sell-car")}
+                  type="button"
+                  className="gs-row-action-btn"
+                  onClick={() => navigate("/user/listings")}
                 >
-                  <Plus size={21} />
-                  Post a Car
+                  <Pencil size={14} />
+                  View / Edit
                 </button>
               </div>
+            ))}
+          </div>
+        )}
+      </section>
 
-              {/* STATISTICS */}
-              <div className="dashboard-stats">
-                {stats.map((stat, index) => {
-                  const Icon = stat.icon;
+      {/* RECENT ENQUIRIES & NOTIFICATIONS */}
+      <div className="gs-activity-split">
+        <section className="gs-panel">
+          <div className="gs-panel-head">
+            <div>
+              <h2>Recent Enquiries</h2>
+              <p>Latest buyer and seller conversations</p>
+            </div>
+            <Link to="/user/enquiries" className="gs-panel-link">
+              View All <ArrowRight size={15} />
+            </Link>
+          </div>
 
-                  return (
-                    <div
-                      className={`stat-card ${stat.className}`}
-                      key={index}
-                    >
-                      <div className="stat-icon">
-                        <Icon size={25} />
+          {loading ? (
+            <div className="gs-skeleton" style={{ height: "140px" }} />
+          ) : recentEnquiries.length === 0 ? (
+            <div className="gs-empty-inline">No enquiries yet.</div>
+          ) : (
+            <div className="gs-recent-list">
+              {recentEnquiries.map((enq) => {
+                const isSeller = enq.seller?._id === user?.id;
+                const counterpartName = isSeller
+                  ? enq.buyer?.name || enq.buyerName
+                  : enq.seller?.name || "Seller";
+                const counterpartRole = isSeller ? "Buyer" : "Seller";
+
+                return (
+                  <div key={enq._id} className="gs-recent-item">
+                    <div className="gs-recent-item-top">
+                      <div>
+                        <h4>{enq.car?.name || "Vehicle Enquiry"}</h4>
+                        <p className="gs-subline">
+                          {counterpartRole}: <strong>{counterpartName}</strong>
+                        </p>
                       </div>
-
-                      <div className="stat-info">
-                        <h2>{stat.value}</h2>
-                        <p>{stat.title}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* DASHBOARD GRID */}
-              <div className="dashboard-grid">
-
-                {/* RECENT LISTINGS */}
-                <div className="dashboard-panel listings-panel">
-                  <div className="panel-header">
-                    <h2>Recent Listings</h2>
-
-                    <button
-                      className="view-all-btn"
-                      onClick={() =>
-                        handleMenuClick("My Listings")
-                      }
-                    >
-                      View All <ArrowRight size={18} />
-                    </button>
-                  </div>
-
-                  <div className="listings-container">
-                    {listings.map((car) => (
-                      <div
-                        className="listing-item"
-                        key={car.id}
+                      <span
+                        className={`gs-status-badge ${statusClass(enq.status)}`}
                       >
-                        <img
-                          src={car.image}
-                          alt={car.name}
-                          className="listing-image"
-                        />
-
-                        <div className="listing-details">
-                          <h3>{car.name}</h3>
-
-                          <div className="listing-specs">
-                            <span>{car.year}</span>
-                            <span>{car.fuel}</span>
-                            <span>{car.km}</span>
-                          </div>
-
-                          <h4>{car.price}</h4>
-                        </div>
-
-                        <span
-                          className={`listing-status ${
-                            car.status === "Sold"
-                              ? "sold"
-                              : "active-status"
-                          }`}
-                        >
-                          {car.status}
-                        </span>
-
-                        <div className="listing-metric">
-                          <Eye size={17} />
-                          <span>{car.views} Views</span>
-                        </div>
-
-                        <div className="listing-metric">
-                          <MessageSquare size={17} />
-                          <span>
-                            {car.enquiries} Enquiries
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                        {enq.status}
+                      </span>
+                    </div>
+                    <div className="gs-recent-item-foot">
+                      <span>
+                        <CalendarDays size={13} /> {formatDate(enq.createdAt)}
+                      </span>
+                      <Link to="/user/enquiries" className="gs-inline-link">
+                        Open
+                      </Link>
+                    </div>
                   </div>
-                </div>
-
-                {/* QUICK ACTIONS */}
-                <div className="dashboard-panel quick-actions-panel">
-                  <div className="panel-header">
-                    <h2>Quick Actions</h2>
-                  </div>
-
-                  <div className="quick-actions-list">
-                    {quickActions.map((action, index) => {
-                      const Icon = action.icon;
-
-                      return (
-                        <button
-                          key={index}
-                          className={`quick-action ${
-                            action.highlight
-                              ? "highlight-action"
-                              : ""
-                          }`}
-                          onClick={() =>
-                            handleQuickAction(action.title)
-                          }
-                        >
-                          <Icon size={22} />
-
-                          <span>{action.title}</span>
-
-                          <ChevronRight
-                            size={20}
-                            className="action-arrow"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-              </div>
-            </>
+                );
+              })}
+            </div>
           )}
-
-          {/* =================================
-              MY LISTINGS
-          ================================= */}
-          {activeMenu === "My Listings" && <MyListings />}
-
-          {/* =================================
-              MY FAVORITES
-          ================================= */}
-          {activeMenu === "My Favorites" && <MyFavorites />}
-
-          {/* =================================
-              MY ENQUIRIES
-          ================================= */}
-          {activeMenu === "My Enquiries" && <MyEnquiries/>}
-
-          {/* =================================
-              MY PROFILE
-          ================================= */}
-          {activeMenu === "My Profile" && <MyProfile/>}
-
         </section>
-      </main>
 
-      {/* MOBILE SIDEBAR OVERLAY */}
-      {sidebarOpen && (
-        <div
-          className="sidebar-overlay"
-          onClick={() => setSidebarOpen(false)}
-        ></div>
-      )}
+        <section className="gs-panel">
+          <div className="gs-panel-head">
+            <div>
+              <h2>Recent Notifications</h2>
+              <p>Account and listing updates</p>
+            </div>
+            <Link to="/user/notifications" className="gs-panel-link">
+              View All <ArrowRight size={15} />
+            </Link>
+          </div>
 
+          {loading ? (
+            <div className="gs-skeleton" style={{ height: "140px" }} />
+          ) : recentNotifications.length === 0 ? (
+            <div className="gs-empty-inline">You are all caught up!</div>
+          ) : (
+            <div className="gs-recent-list">
+              {recentNotifications.map((notif) => (
+                <div
+                  key={notif._id}
+                  className={`gs-recent-item ${notif.read ? "" : "unread"}`}
+                >
+                  <div className="gs-notif-row">
+                    <span
+                      className={`gs-read-dot ${notif.read ? "read" : "unread"}`}
+                      title={notif.read ? "Read" : "Unread"}
+                    />
+                    <div className="gs-notif-content">
+                      <p className="gs-notif-msg">{notif.message}</p>
+                      <span className="gs-notif-date">
+                        <Bell size={12} /> {formatDateTime(notif.createdAt)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 };

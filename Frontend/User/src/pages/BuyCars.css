@@ -84,50 +84,25 @@
 
 .buy-location {
   position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-left: 1px solid rgba(8, 9, 11, 0.15);
   color: #08090b;
-  min-width: 180px;
+  min-width: 215px;
+  flex-shrink: 0;
 }
 
-.buy-location svg {
+.buy-location > svg {
   color: #08090b;
   flex-shrink: 0;
 }
 
-.buy-location select {
-  width: 100%;
-  appearance: none;
-  -webkit-appearance: none;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #08090b;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 10px 26px 10px 4px;
-}
-
-.buy-location select option {
-  background: #f5f3ef;
-  color: #08090b;
-}
-
-.buy-location::after {
-  content: "";
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid #08090b;
-  border-bottom: 2px solid #08090b;
-  transform: translateY(-65%) rotate(45deg);
-  pointer-events: none;
+.buy-location .custom-select {
+  flex: 1;
+  min-width: 0;
 }
 
 /* SEARCH BUTTON */
@@ -887,3 +862,111 @@
   display: none;
 }
 
+
+/* Contact Seller Modal */
+.buy-contact-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 11, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1200;
+}
+
+.buy-contact-modal {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  color: #08090b;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.28);
+}
+
+.buy-contact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.buy-contact-head h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.buy-contact-head p {
+  margin: 0;
+  font-size: 13px;
+  color: #666;
+}
+
+.buy-contact-close {
+  border: none;
+  background: #f5f3ef;
+  color: #08090b;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.buy-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.buy-contact-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dcd8cf;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.buy-contact-form textarea:focus {
+  outline: none;
+  border-color: #ffc900;
+}
+
+.buy-contact-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.buy-contact-cancel {
+  padding: 10px 16px;
+  border: 1px solid #dcd8cf;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #08090b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buy-contact-submit {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #ffc900;
+  color: #08090b;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.buy-contact-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

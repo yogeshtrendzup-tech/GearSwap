@@ -1,0 +1,76 @@
+.admin-datetime {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #08090b;
+  color: #f5f3ef;
+  border: 1px solid rgba(255, 201, 0, 0.22);
+  box-shadow: 0 2px 8px rgba(8, 9, 11, 0.08);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.admin-datetime-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.admin-datetime-date {
+  color: #a1a1aa;
+}
+
+.admin-datetime-date span {
+  color: #f5f3ef;
+}
+
+.admin-datetime-icon {
+  color: #ffc900;
+  flex-shrink: 0;
+}
+
+.admin-datetime-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(161, 161, 170, 0.3);
+  flex-shrink: 0;
+}
+
+.admin-datetime-clock {
+  color: #ffc900;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+
+@media (max-width: 768px) {
+  .admin-datetime {
+    gap: 9px;
+    padding: 7px 11px;
+  }
+
+  .admin-datetime-item {
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 540px) {
+  .admin-datetime-date,
+  .admin-datetime-divider {
+    display: none;
+  }
+
+  .admin-datetime {
+    padding: 6px 10px;
+  }
+
+  .admin-datetime-item {
+    font-size: 11.5px;
+  }
+}

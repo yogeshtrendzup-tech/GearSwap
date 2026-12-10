@@ -1,248 +1,225 @@
 import React, { useState } from "react";
-
+import { Link, useNavigate } from "react-router-dom";
 import {
   Heart,
-  Search,
   Trash2,
   Eye,
+  MapPin,
   Fuel,
   Gauge,
-  CalendarDays,
-  ArrowRight,
+  X,
   CarFront,
+  ExternalLink,
 } from "lucide-react";
-
+import { toast } from "react-toastify";
+import { useDashboard } from "../../../context/DashboardContext";
+import { formatINR, DEFAULT_CAR_IMAGE } from "../../../utils/formatters";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 import "./MyFavorites.css";
 
-const initialFavorites = [
-  {
-    id: 1,
-    name: "Hyundai Creta SX",
-    year: 2022,
-    fuel: "Petrol",
-    transmission: "Manual",
-    km: "25,000 km",
-    price: "₹12.50 Lakh",
-    location: "New Delhi",
-    image:
-      "https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?w=600",
-  },
-  {
-    id: 2,
-    name: "Mahindra XUV700 AX5",
-    year: 2023,
-    fuel: "Diesel",
-    transmission: "Automatic",
-    km: "18,000 km",
-    price: "₹18.75 Lakh",
-    location: "Gurgaon",
-    image:
-      "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=600",
-  },
-  {
-    id: 3,
-    name: "Honda City ZX",
-    year: 2021,
-    fuel: "Petrol",
-    transmission: "Automatic",
-    km: "32,000 km",
-    price: "₹10.25 Lakh",
-    location: "Noida",
-    image:
-      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600",
-  },
-  {
-    id: 4,
-    name: "Tata Nexon XZ+",
-    year: 2022,
-    fuel: "Petrol",
-    transmission: "Manual",
-    km: "21,000 km",
-    price: "₹9.50 Lakh",
-    location: "Delhi",
-    image:
-      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600",
-  },
-];
-
 const MyFavorites = () => {
-  const [favorites, setFavorites] = useState(initialFavorites);
-  const [searchTerm, setSearchTerm] = useState("");
+  const { favourites, loading, removeFavourite } = useDashboard();
+  const navigate = useNavigate();
 
-  // REMOVE FAVORITE
-  const handleRemoveFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.filter((car) => car.id !== id)
-    );
+  const [selectedCar, setSelectedCar] = useState(null);
+  const [removeTarget, setRemoveTarget] = useState(null);
+
+  const handleConfirmRemove = async () => {
+    if (!removeTarget) return;
+    try {
+      await removeFavourite(removeTarget._id);
+      toast.info(`Removed "${removeTarget.name}" from favourites.`);
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || "Failed to remove favourite."
+      );
+    } finally {
+      setRemoveTarget(null);
+    }
   };
 
-  // SEARCH FAVORITES
-  const filteredFavorites = favorites.filter((car) =>
-    car.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
   return (
-    <div className="favorites-page">
-
-      {/* PAGE HEADER */}
-      <div className="favorites-header">
+    <div className="gs-fav-page">
+      <div className="gs-page-head">
         <div>
-          <h1>My Favorites</h1>
-          <p>
-            All the cars you love, saved in one place.
-          </p>
+          <h1>My Favourites</h1>
+          <p>Cars you have saved to compare and revisit anytime.</p>
         </div>
 
-        <div className="favorites-count">
-          <Heart size={20} fill="currentColor" />
-          <span>{favorites.length} Saved Cars</span>
+        <div className="gs-fav-pill">
+          <Heart size={17} fill="currentColor" />
+          <span>{favourites.length} Saved</span>
         </div>
       </div>
 
-      {/* SEARCH SECTION */}
-      <div className="favorites-toolbar">
-        <div className="favorites-search">
-          <Search size={20} />
-
-          <input
-            type="text"
-            placeholder="Search your favorite cars..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {/* FAVORITES GRID */}
-      {filteredFavorites.length > 0 ? (
-        <div className="favorites-grid">
-
-          {filteredFavorites.map((car) => (
-            <div className="favorite-card" key={car.id}>
-
-              {/* CAR IMAGE */}
-              <div className="favorite-image-wrapper">
-
-                <img
-                  src={car.image}
-                  alt={car.name}
-                  className="favorite-image"
-                />
-
-                <button
-                  className="remove-favorite-btn"
-                  onClick={() =>
-                    handleRemoveFavorite(car.id)
-                  }
-                  title="Remove from favorites"
-                >
-                  <Heart size={20} fill="currentColor" />
-                </button>
-
-                <span className="favorite-location">
-                  {car.location}
-                </span>
-
-              </div>
-
-              {/* CAR DETAILS */}
-              <div className="favorite-card-content">
-
-                <div className="favorite-title">
-                  <h3>{car.name}</h3>
-                </div>
-
-                <div className="favorite-specifications">
-
-                  <span>
-                    <CalendarDays size={16} />
-                    {car.year}
-                  </span>
-
-                  <span>
-                    <Fuel size={16} />
-                    {car.fuel}
-                  </span>
-
-                  <span>
-                    <Gauge size={16} />
-                    {car.km}
-                  </span>
-
-                </div>
-
-                <div className="favorite-transmission">
-                  {car.transmission}
-                </div>
-
-                {/* PRICE AND BUTTON */}
-                <div className="favorite-card-footer">
-
-                  <div className="favorite-price">
-                    <small>Asking Price</small>
-                    <h2>{car.price}</h2>
-                  </div>
-
-                  <button
-                    className="favorite-view-btn"
-                    onClick={() => {
-                      // Connect to your car details route
-                      window.location.href = `/car/${car.id}`;
-                    }}
-                  >
-                    <Eye size={17} />
-                    View
-                  </button>
-
-                </div>
-
-                {/* REMOVE BUTTON */}
-                <button
-                  className="favorite-remove-text"
-                  onClick={() =>
-                    handleRemoveFavorite(car.id)
-                  }
-                >
-                  <Trash2 size={16} />
-                  Remove from Favorites
-                </button>
-
-              </div>
-
-            </div>
+      {loading ? (
+        <div className="gs-fav-grid">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="gs-skeleton"
+              style={{ height: "330px", borderRadius: "18px" }}
+            />
           ))}
-
+        </div>
+      ) : favourites.length === 0 ? (
+        <div className="gs-empty-state">
+          <Heart size={42} />
+          <h3>No favourite cars yet</h3>
+          <p>
+            Explore the GearSwap marketplace and tap the heart icon on cars you
+            like.
+          </p>
+          <Link to="/buy-cars" className="gs-primary-btn">
+            <CarFront size={17} />
+            Browse Cars
+          </Link>
         </div>
       ) : (
-        /* EMPTY STATE */
-        <div className="favorites-empty">
+        <div className="gs-fav-grid">
+          {favourites.map((car) => (
+            <article key={car._id} className="gs-fav-card">
+              <div className="gs-fav-media">
+                <img
+                  src={car.images?.[0] || DEFAULT_CAR_IMAGE}
+                  alt={car.name}
+                />
+                <button
+                  type="button"
+                  className="gs-fav-remove-badge"
+                  onClick={() => setRemoveTarget(car)}
+                  title="Remove from favourites"
+                  aria-label={`Remove ${car.name} from favourites`}
+                >
+                  <Heart size={16} fill="currentColor" />
+                </button>
+              </div>
 
-          <div className="empty-favorite-icon">
-            <Heart size={45} />
-          </div>
+              <div className="gs-fav-body">
+                <div className="gs-fav-title-row">
+                  <h3>{car.name}</h3>
+                  <span className="gs-listing-year">{car.year}</span>
+                </div>
 
-          <h2>No Favorite Cars Found</h2>
+                <p className="gs-fav-price">{formatINR(car.price)}</p>
 
-          <p>
-            {favorites.length === 0
-              ? "You haven't saved any cars yet."
-              : "Try searching with a different car name."}
-          </p>
+                <div className="gs-fav-specs">
+                  <span>
+                    <MapPin size={14} /> {car.city}
+                  </span>
+                  <span>
+                    <Fuel size={14} /> {car.fuel}
+                  </span>
+                  <span>
+                    <Gauge size={14} />{" "}
+                    {Number(car.km).toLocaleString("en-IN")} km
+                  </span>
+                </div>
 
-          <button
-            className="browse-cars-btn"
-            onClick={() => {
-              window.location.href = "/buy-cars";
-            }}
-          >
-            <CarFront size={19} />
-            Browse Cars
-            <ArrowRight size={18} />
-          </button>
+                <div className="gs-fav-actions">
+                  <button
+                    type="button"
+                    className="gs-dark-btn gs-fav-view-btn"
+                    onClick={() => setSelectedCar(car)}
+                  >
+                    <Eye size={15} />
+                    View Details
+                  </button>
 
+                  <button
+                    type="button"
+                    className="gs-icon-action gs-del-action"
+                    onClick={() => setRemoveTarget(car)}
+                    title="Remove from favourites"
+                  >
+                    <Trash2 size={15} />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       )}
 
+      {/* VIEW CAR DETAILS MODAL */}
+      {selectedCar && (
+        <div className="gs-modal-backdrop" role="dialog" aria-modal="true">
+          <div className="gs-modal-card">
+            <button
+              type="button"
+              className="gs-modal-close"
+              onClick={() => setSelectedCar(null)}
+              aria-label="Close modal"
+            >
+              <X size={18} />
+            </button>
+
+            <img
+              src={selectedCar.images?.[0] || DEFAULT_CAR_IMAGE}
+              alt={selectedCar.name}
+              className="gs-modal-hero-img"
+            />
+
+            <div className="gs-modal-content">
+              <div className="gs-modal-header">
+                <div>
+                  <h2>
+                    {selectedCar.name} ({selectedCar.year})
+                  </h2>
+                  <p className="gs-modal-price">
+                    {formatINR(selectedCar.price)}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="gs-primary-btn"
+                  onClick={() => navigate(`/car/${selectedCar._id}`)}
+                >
+                  <ExternalLink size={15} />
+                  Car Page
+                </button>
+              </div>
+
+              <div className="gs-modal-specs-grid">
+                <div>
+                  <span>Fuel Type</span>
+                  <strong>{selectedCar.fuel}</strong>
+                </div>
+                <div>
+                  <span>Transmission</span>
+                  <strong>{selectedCar.transmission}</strong>
+                </div>
+                <div>
+                  <span>Kilometres</span>
+                  <strong>
+                    {Number(selectedCar.km).toLocaleString("en-IN")} km
+                  </strong>
+                </div>
+                <div>
+                  <span>Location</span>
+                  <strong>{selectedCar.city}</strong>
+                </div>
+                <div>
+                  <span>Seller</span>
+                  <strong>{selectedCar.seller?.name || "Verified Seller"}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        isOpen={Boolean(removeTarget)}
+        title="Remove Favourite"
+        message={`Remove "${removeTarget?.name}" from your saved favourites?`}
+        confirmText="Remove"
+        variant="warning"
+        onConfirm={handleConfirmRemove}
+        onCancel={() => setRemoveTarget(null)}
+      />
     </div>
   );
 };

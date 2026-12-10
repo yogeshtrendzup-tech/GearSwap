@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import {
   CarFront,
   Mail,
@@ -10,19 +11,32 @@ import {
   EyeOff,
   ArrowRight,
   ShieldCheck,
+  KeyRound,
+  HelpCircle,
 } from "lucide-react";
 
 import "./Login.css";
 import { assest } from "../assets/assests";
+import { useAuth } from "../context/AuthContext";
+import { SECURITY_QUESTIONS } from "../utils/securityQuestions";
+import CustomSelect from "../components/CustomSelect";
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
 const Login = () => {
+  const { login, register, googleLogin } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || "/user/dashboard";
+  const googleBtnRef = useRef(null);
+
   const [activeTab, setActiveTab] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const [loginData, setLoginData] = useState({
     email: "",
     password: "",
-    remember: false,
   });
 
   const [registerData, setRegisterData] = useState({
@@ -31,15 +45,76 @@ const Login = () => {
     phone: "",
     password: "",
     confirmPassword: "",
+    securityQuestion: "",
+    securityAnswer: "",
   });
 
-  const handleLoginChange = (e) => {
-    const { name, value, checked, type } = e.target;
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
 
-    setLoginData({
-      ...loginData,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    const initGsi = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      if (!window.__gsGsiInitialized) {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: async (response) => {
+            if (!response?.credential) return;
+            try {
+              setSubmitting(true);
+              await googleLogin(response.credential);
+              toast.success("Signed in with Google!");
+              navigate(redirectTo, { replace: true });
+            } catch (err) {
+              toast.error(
+                err.response?.data?.message || "Google sign-in failed."
+              );
+            } finally {
+              setSubmitting(false);
+            }
+          },
+        });
+        window.__gsGsiInitialized = true;
+      }
+      const maxBtnWidth = Math.min(
+        360,
+        Math.max(240, (googleBtnRef.current.parentElement?.clientWidth || 360) - 4)
+      );
+      googleBtnRef.current.innerHTML = "";
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: "outline",
+        size: "large",
+        width: maxBtnWidth,
+        text: "continue_with",
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initGsi();
+      return;
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (existingScript) {
+      existingScript.addEventListener("load", initGsi, { once: true });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = initGsi;
+    document.body.appendChild(script);
+  }, [googleLogin, navigate, redirectTo]);
+
+  const handleLoginChange = (e) => {
+    const { name, value } = e.target;
+    setLoginData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleRegisterChange = (e) => {
@@ -49,20 +124,67 @@ const Login = () => {
     });
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    console.log("Login Data:", loginData);
-  };
-
-  const handleRegister = (e) => {
-    e.preventDefault();
-
-    if (registerData.password !== registerData.confirmPassword) {
-      alert("Passwords do not match!");
+    if (!loginData.email.trim() || !loginData.password) {
+      toast.error("Please enter your email and password.");
       return;
     }
 
-    console.log("Register Data:", registerData);
+    try {
+      setSubmitting(true);
+      await login({
+        email: loginData.email,
+        password: loginData.password,
+      });
+      toast.success("Welcome back to GearSwap!");
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Invalid email or password."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+
+    if (registerData.password !== registerData.confirmPassword) {
+      toast.error("Passwords do not match!");
+      return;
+    }
+
+    if (registerData.password.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (!registerData.securityQuestion || !registerData.securityAnswer.trim()) {
+      toast.error("Please select a security question and provide an answer.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await register({
+        name: registerData.name,
+        email: registerData.email,
+        phone: registerData.phone,
+        password: registerData.password,
+        securityQuestion: registerData.securityQuestion,
+        securityAnswer: registerData.securityAnswer,
+      });
+      toast.success("Account created! Welcome to GearSwap.");
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to create account."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -238,18 +360,8 @@ const Login = () => {
                   </div>
                 </div>
 
-                <label className="auth-remember">
-                  <input
-                    type="checkbox"
-                    name="remember"
-                    checked={loginData.remember}
-                    onChange={handleLoginChange}
-                  />
-                  Remember me
-                </label>
-
-                <button type="submit" className="auth-submit">
-                  Login to Account
+                <button type="submit" className="auth-submit" disabled={submitting}>
+                  {submitting ? "Logging in..." : "Login to Account"}
                   <ArrowRight size={19} />
                 </button>
 
@@ -357,8 +469,41 @@ const Login = () => {
                   </div>
                 </div>
 
-                <button type="submit" className="auth-submit">
-                  Create Account
+                <div className="auth-input-group">
+                  <label>Security Question *</label>
+                  <CustomSelect
+                    id="register-sec-question"
+                    name="securityQuestion"
+                    value={registerData.securityQuestion}
+                    onChange={(val) =>
+                      setRegisterData((prev) => ({
+                        ...prev,
+                        securityQuestion: val,
+                      }))
+                    }
+                    options={SECURITY_QUESTIONS}
+                    placeholder="Select a security question"
+                  />
+                </div>
+
+                <div className="auth-input-group">
+                  <label>Security Answer *</label>
+
+                  <div className="auth-input">
+                    <KeyRound size={19} />
+                    <input
+                      type="text"
+                      name="securityAnswer"
+                      placeholder="Enter your security answer"
+                      value={registerData.securityAnswer}
+                      onChange={handleRegisterChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" className="auth-submit" disabled={submitting}>
+                  {submitting ? "Creating Account..." : "Create Account"}
                   <ArrowRight size={19} />
                 </button>
 
@@ -369,14 +514,20 @@ const Login = () => {
               <span>OR CONTINUE WITH</span>
             </div>
 
-            <button
-              type="button"
-              className="auth-google-btn"
-              onClick={() => alert("Google login coming soon!")}
-            >
-              <span>G</span>
-              Continue with Google
-            </button>
+            {GOOGLE_CLIENT_ID ? (
+              <div ref={googleBtnRef} className="auth-google-slot" />
+            ) : (
+              <button
+                type="button"
+                className="auth-google-btn"
+                onClick={() =>
+                  toast.info("Configure VITE_GOOGLE_CLIENT_ID to enable Google Sign-In.")
+                }
+              >
+                <span>G</span>
+                Continue with Google
+              </button>
+            )}
 
             <div className="auth-switch">
               {activeTab === "login" ? (

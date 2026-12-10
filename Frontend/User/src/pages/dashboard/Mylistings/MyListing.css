@@ -1,516 +1,433 @@
-/* =========================
-   PAGE HEADER
-========================= */
-
-.my-listings-page {
-  width: 100%;
-  color: #08090b;
-}
-
-.my-listings-header {
+.gs-listings-page {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-.listing-subtitle {
-  color: #9a7800;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.my-listings-header h1 {
-  font-size: 32px;
-  font-weight: 800;
-  margin: 8px 0;
-}
-
-.my-listings-header p {
-  color: #777;
-  font-size: 14px;
-}
-
-.add-listing-btn {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  background: #ffc900;
-  color: #08090b;
-  padding: 14px 20px;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: 0.25s;
-}
-
-.add-listing-btn:hover {
-  background: #e9b900;
-  transform: translateY(-2px);
-}
-
-/* =========================
-   STATISTICS
-========================= */
-
-.listing-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  flex-direction: column;
   gap: 18px;
-  margin-bottom: 30px;
 }
 
-.listing-stat-card {
+.gs-listings-toolbar {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 22px;
-  background: #08090b;
-  color: #f5f3ef;
-  border-radius: 14px;
-  min-height: 110px;
-}
-
-.listing-stat-icon {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffc900;
-  color: #08090b;
-  border-radius: 12px;
-}
-
-.listing-stat-card h2 {
-  font-size: 27px;
-  margin-bottom: 5px;
-}
-
-.listing-stat-card p {
-  color: #c2c2c2;
-  font-size: 12px;
-}
-
-/* =========================
-   LISTING MANAGEMENT
-========================= */
-
-.listings-management {
-  background: #f5f3ef;
-  border-radius: 16px;
-}
-
-.listings-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-/* TABS */
-
-.listing-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
-.listing-tab {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 17px;
-  background: transparent;
-  color: #666;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.listing-tab.active {
-  background: #08090b;
-  color: #ffc900;
-}
-
-.listing-tab span {
-  background: #ffc900;
-  color: #08090b;
-  padding: 3px 7px;
-  border-radius: 20px;
-  font-size: 10px;
-}
-
-/* SEARCH */
-
-.listing-search-filter {
+.gs-search-input {
+  flex: 1;
+  min-width: 240px;
   display: flex;
   align-items: center;
   gap: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(8, 9, 11, 0.12);
+  border-radius: 12px;
+  padding: 0 14px;
+  color: #666862;
 }
 
-.listing-search {
-  height: 43px;
-  width: 230px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 13px;
-  background: white;
-  border: 1px solid #e5e3df;
-  border-radius: 9px;
-  color: #777;
-}
-
-.listing-search input {
+.gs-search-input input {
   width: 100%;
-  min-width: 0;
   border: none;
   outline: none;
+  padding: 12px 0;
+  font-size: 14px;
   background: transparent;
-  font-size: 12px;
   color: #08090b;
 }
 
-.listing-filter-btn {
-  height: 43px;
+.gs-sort-box {
   display: flex;
   align-items: center;
   gap: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(8, 9, 11, 0.12);
+  border-radius: 12px;
   padding: 0 14px;
-  background: white;
-  border: 1px solid #e5e3df;
-  border-radius: 9px;
   color: #08090b;
-  font-size: 13px;
-  cursor: pointer;
 }
 
-/* =========================
-   CAR LISTING CARD
-========================= */
+.gs-sort-box select {
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 12px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #08090b;
+}
 
-.my-listings-container {
+.gs-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gs-filter-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(8, 9, 11, 0.12);
+  background: #ffffff;
+  color: #3f413d;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gs-filter-tab:hover {
+  border-color: #08090b;
+}
+
+.gs-filter-tab.active {
+  background: #08090b;
+  color: #ffc900;
+  border-color: #08090b;
+}
+
+/* GRID */
+.gs-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.gs-listing-card {
+  background: #ffffff;
+  border: 1px solid rgba(8, 9, 11, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(8, 9, 11, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.my-listing-card {
-  display: flex;
-  gap: 20px;
-  padding: 17px;
-  background: #08090b;
-  color: #f5f3ef;
-  border-radius: 14px;
-  transition: 0.25s;
+.gs-listing-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(8, 9, 11, 0.09);
 }
 
-.my-listing-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(8, 9, 11, 0.12);
-}
-
-.my-listing-image {
+.gs-listing-media {
   position: relative;
-  width: 210px;
-  min-width: 210px;
-  height: 155px;
+  height: 190px;
+  background: #eae7e0;
 }
 
-.my-listing-image img {
+.gs-listing-media img {
   width: 100%;
   height: 100%;
-  border-radius: 10px;
   object-fit: cover;
 }
 
-.car-status {
+.gs-listing-status {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 6px 11px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 800;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
 }
 
-.car-status.active {
+.gs-modal-header .gs-listing-status {
+  position: static;
+}
+
+.gs-badge-active {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.gs-badge-pending {
   background: #ffc900;
   color: #08090b;
 }
 
-.car-status.pending {
+.gs-badge-rejected {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.gs-badge-sold {
+  background: #08090b;
+  color: #f5f3ef;
+}
+
+.gs-listing-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.gs-listing-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gs-listing-title-row h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.gs-listing-year {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
   background: #f5f3ef;
   color: #08090b;
 }
 
-.car-status.sold {
-  background: #444;
-  color: white;
-}
-
-/* DETAILS */
-
-.my-listing-details {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.my-listing-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.my-listing-title h3 {
-  font-size: 19px;
-  margin-bottom: 6px;
-}
-
-.my-listing-title p {
-  font-size: 11px;
-  color: #999;
-}
-
-.listing-menu-btn {
-  background: transparent;
-  border: none;
-  color: #f5f3ef;
-  cursor: pointer;
-}
-
-/* SPECS */
-
-.my-listing-specs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 13px 0;
-}
-
-.my-listing-specs span {
-  color: #c2c2c2;
-  font-size: 11px;
-  padding-right: 9px;
-  border-right: 1px solid #555;
-}
-
-.my-listing-specs span:last-child {
-  border: none;
-}
-
-.my-listing-price {
-  color: #ffc900;
-  font-size: 22px;
+.gs-listing-price {
+  margin: 0 0 12px;
+  font-size: 20px;
   font-weight: 800;
+  color: #08090b;
 }
 
-/* BOTTOM */
+.gs-listing-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 12.5px;
+  color: #555752;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(8, 9, 11, 0.08);
+  margin-bottom: 14px;
+}
 
-.my-listing-bottom {
-  display: flex;
-  justify-content: space-between;
+.gs-listing-specs span {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #333;
+  gap: 5px;
 }
 
-.my-listing-metrics {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.my-listing-metrics span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #bbb;
-  font-size: 11px;
-}
-
-.my-listing-actions {
+.gs-listing-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: auto;
+  flex-wrap: wrap;
 }
 
-.edit-listing-btn,
-.delete-listing-btn {
-  width: 34px;
-  height: 34px;
-  display: flex;
+.gs-icon-action {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid #444;
-  border-radius: 8px;
-  background: transparent;
-  color: #f5f3ef;
+  gap: 5px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(8, 9, 11, 0.12);
+  background: #f5f3ef;
+  color: #08090b;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
-.edit-listing-btn:hover {
-  color: #ffc900;
+.gs-icon-action:hover {
+  background: #ffc900;
   border-color: #ffc900;
 }
 
-.delete-listing-btn:hover {
-  color: #ff5d5d;
-  border-color: #ff5d5d;
+.gs-sold-action {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.25);
 }
 
-.mark-sold-btn {
-  padding: 9px 12px;
-  border: none;
-  border-radius: 7px;
-  background: #ffc900;
-  color: #08090b;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
+.gs-sold-action:hover {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.gs-del-action {
+  margin-left: auto;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.gs-del-action:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
 }
 
 /* EMPTY STATE */
-
-.empty-listings {
-  min-height: 280px;
+.gs-empty-state {
+  background: #ffffff;
+  border: 1px dashed rgba(8, 9, 11, 0.2);
+  border-radius: 18px;
+  padding: 48px 24px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #888;
-  background: white;
-  border-radius: 14px;
+  gap: 10px;
+  color: #555752;
 }
 
-.empty-listings h3 {
+.gs-empty-state h3 {
+  margin: 4px 0 0;
+  color: #08090b;
+  font-family: inherit;
+}
+
+.gs-empty-state p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+/* MODALS */
+.gs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 11, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1100;
+}
+
+.gs-modal-card {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 20px;
+  position: relative;
+  box-shadow: 0 24px 48px rgba(8, 9, 11, 0.25);
+}
+
+.gs-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #08090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.gs-modal-hero-img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+
+.gs-modal-content {
+  padding: 22px 24px;
+}
+
+.gs-modal-content h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-family: inherit;
+}
+
+.gs-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.gs-modal-price {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
   color: #08090b;
 }
 
-.empty-listings p {
-  font-size: 13px;
+.gs-modal-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+.gs-modal-specs-grid div {
+  background: #f5f3ef;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
 
-@media (max-width: 1100px) {
-  .listing-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.gs-modal-specs-grid span {
+  display: block;
+  font-size: 11.5px;
+  color: #666862;
+  margin-bottom: 2px;
+}
 
-  .my-listing-image {
-    width: 170px;
-    min-width: 170px;
-  }
+.gs-modal-specs-grid strong {
+  font-size: 13.5px;
+  color: #08090b;
+}
 
-  .my-listing-metrics {
-    gap: 10px;
+.gs-modal-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3f413d;
+}
+
+.gs-edit-form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gs-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gs-edit-form input,
+.gs-edit-form textarea {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(8, 9, 11, 0.16);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+@media (max-width: 1180px) {
+  .gs-listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 750px) {
-  .my-listings-header {
-    align-items: flex-start;
-    flex-direction: column;
+@media (max-width: 700px) {
+  .gs-listings-grid {
+    grid-template-columns: 1fr;
   }
 
-  .listings-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .listing-search-filter {
-    width: 100%;
-  }
-
-  .listing-search {
-    flex: 1;
-  }
-
-  .my-listing-card {
-    flex-direction: column;
-  }
-
-  .my-listing-image {
-    width: 100%;
-    height: 190px;
-  }
-
-  .my-listing-bottom {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .my-listing-actions {
-    align-self: flex-end;
-  }
-}
-
-@media (max-width: 480px) {
-  .my-listings-header h1 {
-    font-size: 25px;
-  }
-
-  .listing-stats {
-    gap: 10px;
-  }
-
-  .listing-stat-card {
-    padding: 13px;
-    gap: 9px;
-  }
-
-  .listing-stat-icon {
-    width: 38px;
-    min-width: 38px;
-    height: 38px;
-  }
-
-  .listing-stat-card h2 {
-    font-size: 21px;
-  }
-
-  .listing-stat-card p {
-    font-size: 10px;
-  }
-
-  .listing-tabs {
-    gap: 3px;
-  }
-
-  .listing-tab {
-    padding: 9px 10px;
-    font-size: 11px;
-  }
-
-  .my-listing-title h3 {
-    font-size: 16px;
-  }
-
-  .my-listing-metrics {
-    flex-wrap: wrap;
-  }
-
-  .listing-search-filter {
-    flex-wrap: wrap;
+  .gs-modal-specs-grid,
+  .gs-edit-grid {
+    grid-template-columns: 1fr;
   }
 }

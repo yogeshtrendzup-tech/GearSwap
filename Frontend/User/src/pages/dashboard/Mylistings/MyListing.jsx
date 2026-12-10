@@ -1,338 +1,585 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import {
-  Plus,
+  PlusCircle,
   Search,
-  SlidersHorizontal,
   Eye,
-  MessageSquare,
   Pencil,
   Trash2,
-  MoreVertical,
+  CheckCircle2,
+  MapPin,
+  CalendarDays,
+  Gauge,
+  Fuel,
   CarFront,
-  CheckCircle,
-  Clock,
-  XCircle,
+  X,
+  ArrowUpDown,
+  Coins,
 } from "lucide-react";
-
+import { toast } from "react-toastify";
+import { useDashboard } from "../../../context/DashboardContext";
+import {
+  formatINR,
+  formatDate,
+  DEFAULT_CAR_IMAGE,
+} from "../../../utils/formatters";
+import ConfirmDialog from "../../../components/ConfirmDialog";
+import CustomSelect from "../../../components/CustomSelect";
 import "./MyListing.css";
 
-const initialListings = [
-  {
-    id: 1,
-    name: "Hyundai Creta SX",
-    year: 2022,
-    km: "32,000 km",
-    fuel: "Petrol",
-    transmission: "Manual",
-    price: "₹12,50,000",
-    status: "Active",
-    views: 128,
-    enquiries: 12,
-    image:
-      "https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?w=600",
-  },
-  {
-    id: 2,
-    name: "Maruti Suzuki Swift",
-    year: 2021,
-    km: "25,000 km",
-    fuel: "Petrol",
-    transmission: "Manual",
-    price: "₹6,50,000",
-    status: "Pending",
-    views: 85,
-    enquiries: 8,
-    image:
-      "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600",
-  },
-  {
-    id: 3,
-    name: "Honda City ZX",
-    year: 2020,
-    km: "40,000 km",
-    fuel: "Diesel",
-    transmission: "Automatic",
-    price: "₹9,75,000",
-    status: "Sold",
-    views: 210,
-    enquiries: 18,
-    image:
-      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600",
-  },
-  {
-    id: 4,
-    name: "Tata Nexon XZ+",
-    year: 2023,
-    km: "15,000 km",
-    fuel: "Petrol",
-    transmission: "Manual",
-    price: "₹10,20,000",
-    status: "Active",
-    views: 156,
-    enquiries: 14,
-    image:
-      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=600",
-  },
+const STATUS_FILTERS = [
+  "All",
+  "Active",
+  "Pending Approval",
+  "Rejected",
+  "Sold",
 ];
 
-const MyListings = () => {
-  const [listings, setListings] = useState(initialListings);
-  const [activeFilter, setActiveFilter] = useState("All");
+const ITEMS_PER_PAGE = 6;
+
+const getStatusBadgeClass = (status) => {
+  switch (status) {
+    case "Active":
+      return "gs-badge-active";
+    case "Pending Approval":
+      return "gs-badge-pending";
+    case "Rejected":
+      return "gs-badge-rejected";
+    case "Sold":
+      return "gs-badge-sold";
+    default:
+      return "gs-badge-sold";
+  }
+};
+
+const MyListing = () => {
+  const {
+    listings,
+    loading,
+    updateListing,
+    deleteListing,
+    markListingAsSold,
+  } = useDashboard();
+
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("newest");
+  const [page, setPage] = useState(1);
 
-  const filters = ["All", "Active", "Pending", "Sold"];
+  const [viewCar, setViewCar] = useState(null);
+  const [editCar, setEditCar] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
-  // Filter listings
-  const filteredListings = listings.filter((car) => {
-    const matchesSearch = car.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+  const filteredListings = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+    const list = listings.filter((car) => {
+      const matchesQuery =
+        !query ||
+        car.name?.toLowerCase().includes(query) ||
+        car.brand?.toLowerCase().includes(query) ||
+        car.model?.toLowerCase().includes(query) ||
+        car.city?.toLowerCase().includes(query);
 
-    const matchesStatus =
-      activeFilter === "All" || car.status === activeFilter;
+      const matchesStatus =
+        statusFilter === "All" || car.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
-  });
+      return matchesQuery && matchesStatus;
+    });
 
-  // Statistics
-  const totalListings = listings.length;
-  const activeListings = listings.filter(
-    (car) => car.status === "Active"
-  ).length;
+    return [...list].sort((a, b) => {
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+  }, [listings, searchTerm, statusFilter, sortBy]);
 
-  const pendingListings = listings.filter(
-    (car) => car.status === "Pending"
-  ).length;
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredListings.length / ITEMS_PER_PAGE)
+  );
+  const currentPage = Math.min(page, totalPages);
+  const paginatedListings = filteredListings.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
-  const soldListings = listings.filter(
-    (car) => car.status === "Sold"
-  ).length;
-
-  // Delete listing
-  const handleDelete = (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this listing?"
-    );
-
-    if (confirmDelete) {
-      setListings((prev) => prev.filter((car) => car.id !== id));
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await deleteListing(deleteTarget._id);
+      toast.success(`"${deleteTarget.name}" listing deleted.`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to delete listing.");
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
-  // Change status
-  const handleMarkSold = (id) => {
-    setListings((prev) =>
-      prev.map((car) =>
-        car.id === id ? { ...car, status: "Sold" } : car
-      )
-    );
+  const handleMarkAsSold = async (car) => {
+    try {
+      await markListingAsSold(car._id);
+      toast.success(`"${car.name}" marked as Sold!`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update status.");
+    }
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    if (!editCar) return;
+    try {
+      setSavingEdit(true);
+      await updateListing(editCar._id, {
+        brand: editCar.brand,
+        model: editCar.model,
+        year: Number(editCar.year),
+        price: Number(editCar.price),
+        km: Number(editCar.km),
+        city: editCar.city,
+        description: editCar.description,
+      });
+      toast.success("Listing updated successfully!");
+      setEditCar(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update listing.");
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   return (
-    <div className="my-listings-page">
-
-      {/* PAGE HEADER */}
-      <div className="my-listings-header">
+    <div className="gs-listings-page">
+      <div className="gs-page-head">
         <div>
-          <span className="listing-subtitle">YOUR GARAGE</span>
           <h1>My Listings</h1>
-          <p>Manage and track all your car listings in one place.</p>
+          <p>
+            Manage your posted vehicles, update pricing, or mark cars as sold.
+          </p>
         </div>
 
-        <button className="add-listing-btn">
-          <Plus size={20} />
-          Post New Car
-        </button>
+        <Link to="/user/sell-car" className="gs-primary-btn">
+          <PlusCircle size={18} />
+          Sell a Car
+        </Link>
       </div>
 
-      {/* STATISTICS */}
-      <div className="listing-stats">
-
-        <div className="listing-stat-card">
-          <div className="listing-stat-icon">
-            <CarFront size={23} />
-          </div>
-          <div>
-            <h2>{totalListings.toString().padStart(2, "0")}</h2>
-            <p>Total Listings</p>
-          </div>
+      {/* TOOLBAR */}
+      <div className="gs-listings-toolbar">
+        <div className="gs-search-input">
+          <Search size={17} />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by car brand, model, or city..."
+          />
         </div>
 
-        <div className="listing-stat-card">
-          <div className="listing-stat-icon">
-            <CheckCircle size={23} />
-          </div>
-          <div>
-            <h2>{activeListings.toString().padStart(2, "0")}</h2>
-            <p>Active Listings</p>
-          </div>
-        </div>
-
-        <div className="listing-stat-card">
-          <div className="listing-stat-icon">
-            <Clock size={23} />
-          </div>
-          <div>
-            <h2>{pendingListings.toString().padStart(2, "0")}</h2>
-            <p>Pending Approval</p>
-          </div>
-        </div>
-
-        <div className="listing-stat-card">
-          <div className="listing-stat-icon">
-            <XCircle size={23} />
-          </div>
-          <div>
-            <h2>{soldListings.toString().padStart(2, "0")}</h2>
-            <p>Sold Cars</p>
-          </div>
-        </div>
-
+        <CustomSelect
+          compact
+          value={sortBy}
+          onChange={setSortBy}
+          ariaLabel="Sort listings"
+          options={[
+            { value: "newest", label: "Sort: Newest First" },
+            { value: "price-asc", label: "Price: Low to High" },
+            { value: "price-desc", label: "Price: High to Low" },
+          ]}
+        />
       </div>
 
-      {/* LISTINGS SECTION */}
-      <div className="listings-management">
-
-        {/* FILTER HEADER */}
-        <div className="listings-toolbar">
-
-          <div className="listing-tabs">
-            {filters.map((filter) => (
-              <button
-                key={filter}
-                className={
-                  activeFilter === filter ? "listing-tab active" : "listing-tab"
-                }
-                onClick={() => setActiveFilter(filter)}
-              >
-                {filter}
-                {filter === "All" && (
-                  <span>{totalListings}</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <div className="listing-search-filter">
-
-            <div className="listing-search">
-              <Search size={18} />
-              <input
-                type="text"
-                placeholder="Search your cars..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-
-            <button className="listing-filter-btn">
-              <SlidersHorizontal size={18} />
-              Filter
+      {/* STATUS FILTER TABS */}
+      <div className="gs-filter-tabs">
+        {STATUS_FILTERS.map((status) => {
+          const count =
+            status === "All"
+              ? listings.length
+              : listings.filter((c) => c.status === status).length;
+          return (
+            <button
+              key={status}
+              type="button"
+              className={`gs-filter-tab ${statusFilter === status ? "active" : ""}`}
+              onClick={() => {
+                setStatusFilter(status);
+                setPage(1);
+              }}
+            >
+              {status} ({count})
             </button>
+          );
+        })}
+      </div>
 
-          </div>
-
+      {/* GRID */}
+      {loading ? (
+        <div className="gs-listings-grid">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="gs-skeleton"
+              style={{ height: "350px", borderRadius: "18px" }}
+            />
+          ))}
         </div>
-
-        {/* LISTING CARDS */}
-        <div className="my-listings-container">
-
-          {filteredListings.length > 0 ? (
-            filteredListings.map((car) => (
-              <div className="my-listing-card" key={car.id}>
-
-                <div className="my-listing-image">
-                  <img src={car.image} alt={car.name} />
-
-                  <span className={`car-status ${car.status.toLowerCase()}`}>
+      ) : paginatedListings.length === 0 ? (
+        <div className="gs-empty-state">
+          <CarFront size={42} />
+          <h3>No listings found</h3>
+          <p>
+            Try adjusting your search or filter, or post a new car to sell.
+          </p>
+          <Link to="/user/sell-car" className="gs-primary-btn">
+            <PlusCircle size={17} />
+            Sell a Car
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="gs-listings-grid">
+            {paginatedListings.map((car) => (
+              <article key={car._id} className="gs-listing-card">
+                <div className="gs-listing-media">
+                  <img
+                    src={car.images?.[0] || DEFAULT_CAR_IMAGE}
+                    alt={car.name}
+                  />
+                  <span
+                    className={`gs-listing-status ${getStatusBadgeClass(car.status)}`}
+                  >
                     {car.status}
                   </span>
                 </div>
 
-                <div className="my-listing-details">
+                <div className="gs-listing-body">
+                  <div className="gs-listing-title-row">
+                    <h3>{car.name}</h3>
+                    <span className="gs-listing-year">{car.year}</span>
+                  </div>
 
-                  <div className="my-listing-title">
-                    <div>
-                      <h3>{car.name}</h3>
-                      <p>Listed on GearSwap</p>
-                    </div>
+                  <p className="gs-listing-price">{formatINR(car.price)}</p>
 
-                    <button className="listing-menu-btn">
-                      <MoreVertical size={21} />
+                  <div className="gs-listing-specs">
+                    <span>
+                      <Gauge size={14} />{" "}
+                      {Number(car.km).toLocaleString("en-IN")} km
+                    </span>
+                    <span>
+                      <Fuel size={14} /> {car.fuel}
+                    </span>
+                    <span>
+                      <MapPin size={14} /> {car.city}
+                    </span>
+                    <span>
+                      <CalendarDays size={14} /> {formatDate(car.createdAt)}
+                    </span>
+                    {car.category?.name && (
+                      <span>
+                        <CarFront size={14} /> {car.category.name}
+                      </span>
+                    )}
+                    {car.creditTypeUsed && car.creditTypeUsed !== "NONE" && (
+                      <span>
+                        <Coins size={14} />{" "}
+                        {car.creditTypeUsed === "PAID"
+                          ? "Paid Credit"
+                          : "Free Credit"}
+                        {car.status === "Rejected" && car.rejectionRefunded
+                          ? " (Refunded)"
+                          : ""}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="gs-listing-actions">
+                    <button
+                      type="button"
+                      className="gs-icon-action"
+                      onClick={() => setViewCar(car)}
+                      title="View details"
+                    >
+                      <Eye size={15} /> View
+                    </button>
+
+                    <button
+                      type="button"
+                      className="gs-icon-action"
+                      onClick={() => setEditCar({ ...car })}
+                      title="Edit listing"
+                    >
+                      <Pencil size={15} /> Edit
+                    </button>
+
+                    {car.status === "Active" && (
+                      <button
+                        type="button"
+                        className="gs-icon-action gs-sold-action"
+                        onClick={() => handleMarkAsSold(car)}
+                        title="Mark as sold"
+                      >
+                        <CheckCircle2 size={15} /> Mark Sold
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      className="gs-icon-action gs-del-action"
+                      onClick={() => setDeleteTarget(car)}
+                      title="Delete listing"
+                      aria-label={`Delete ${car.name}`}
+                    >
+                      <Trash2 size={15} />
                     </button>
                   </div>
-
-                  <div className="my-listing-specs">
-                    <span>{car.year}</span>
-                    <span>{car.km}</span>
-                    <span>{car.fuel}</span>
-                    <span>{car.transmission}</span>
-                  </div>
-
-                  <h2 className="my-listing-price">{car.price}</h2>
-
-                  <div className="my-listing-bottom">
-
-                    <div className="my-listing-metrics">
-                      <span>
-                        <Eye size={17} />
-                        {car.views} Views
-                      </span>
-
-                      <span>
-                        <MessageSquare size={17} />
-                        {car.enquiries} Enquiries
-                      </span>
-                    </div>
-
-                    <div className="my-listing-actions">
-
-                      <button
-                        className="edit-listing-btn"
-                        title="Edit listing"
-                      >
-                        <Pencil size={17} />
-                      </button>
-
-                      {car.status !== "Sold" && (
-                        <button
-                          className="mark-sold-btn"
-                          onClick={() => handleMarkSold(car.id)}
-                        >
-                          Mark Sold
-                        </button>
-                      )}
-
-                      <button
-                        className="delete-listing-btn"
-                        title="Delete listing"
-                        onClick={() => handleDelete(car.id)}
-                      >
-                        <Trash2 size={17} />
-                      </button>
-
-                    </div>
-
-                  </div>
-
                 </div>
+              </article>
+            ))}
+          </div>
 
-              </div>
-            ))
-          ) : (
-            <div className="empty-listings">
-              <CarFront size={55} />
-              <h3>No Listings Found</h3>
-              <p>Try changing your search or selected filter.</p>
+          {totalPages > 1 && (
+            <div className="gs-pagination">
+              <button
+                type="button"
+                className="gs-page-btn"
+                disabled={currentPage === 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Previous
+              </button>
+              {Array.from({ length: totalPages }).map((_, idx) => (
+                <button
+                  key={idx + 1}
+                  type="button"
+                  className={`gs-page-btn ${currentPage === idx + 1 ? "active" : ""}`}
+                  onClick={() => setPage(idx + 1)}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="gs-page-btn"
+                disabled={currentPage === totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </button>
             </div>
           )}
+        </>
+      )}
 
+      {/* VIEW MODAL */}
+      {viewCar && (
+        <div className="gs-modal-backdrop" role="dialog" aria-modal="true">
+          <div className="gs-modal-card">
+            <button
+              type="button"
+              className="gs-modal-close"
+              onClick={() => setViewCar(null)}
+              aria-label="Close modal"
+            >
+              <X size={18} />
+            </button>
+
+            <img
+              src={viewCar.images?.[0] || DEFAULT_CAR_IMAGE}
+              alt={viewCar.name}
+              className="gs-modal-hero-img"
+            />
+
+            <div className="gs-modal-content">
+              <div className="gs-modal-header">
+                <div>
+                  <h2>
+                    {viewCar.name} ({viewCar.year})
+                  </h2>
+                  <p className="gs-modal-price">{formatINR(viewCar.price)}</p>
+                </div>
+                <span
+                  className={`gs-listing-status ${getStatusBadgeClass(viewCar.status)}`}
+                >
+                  {viewCar.status}
+                </span>
+              </div>
+
+              <div className="gs-modal-specs-grid">
+                <div>
+                  <span>Kilometres</span>
+                  <strong>
+                    {Number(viewCar.km).toLocaleString("en-IN")} km
+                  </strong>
+                </div>
+                <div>
+                  <span>Fuel Type</span>
+                  <strong>{viewCar.fuel}</strong>
+                </div>
+                <div>
+                  <span>Transmission</span>
+                  <strong>{viewCar.transmission}</strong>
+                </div>
+                <div>
+                  <span>Ownership</span>
+                  <strong>{viewCar.ownership || "1st Owner"}</strong>
+                </div>
+                <div>
+                  <span>City</span>
+                  <strong>{viewCar.city}</strong>
+                </div>
+                <div>
+                  <span>Posted On</span>
+                  <strong>{formatDate(viewCar.createdAt)}</strong>
+                </div>
+                {viewCar.category?.name && (
+                  <div>
+                    <span>Category</span>
+                    <strong>{viewCar.category.name}</strong>
+                  </div>
+                )}
+              </div>
+
+              {viewCar.description && (
+                <p className="gs-modal-desc">{viewCar.description}</p>
+              )}
+            </div>
+          </div>
         </div>
+      )}
 
-      </div>
+      {/* EDIT MODAL */}
+      {editCar && (
+        <div className="gs-modal-backdrop" role="dialog" aria-modal="true">
+          <div className="gs-modal-card gs-edit-modal">
+            <button
+              type="button"
+              className="gs-modal-close"
+              onClick={() => setEditCar(null)}
+              aria-label="Close modal"
+            >
+              <X size={18} />
+            </button>
 
+            <div className="gs-modal-content">
+              <h2>Edit Listing</h2>
+              <form onSubmit={handleEditSubmit} className="gs-edit-form">
+                <div className="gs-edit-grid">
+                  <div className="gs-field">
+                    <label>Brand</label>
+                    <input
+                      type="text"
+                      value={editCar.brand}
+                      onChange={(e) =>
+                        setEditCar((p) => ({ ...p, brand: e.target.value }))
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="gs-field">
+                    <label>Model</label>
+                    <input
+                      type="text"
+                      value={editCar.model}
+                      onChange={(e) =>
+                        setEditCar((p) => ({ ...p, model: e.target.value }))
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="gs-field">
+                    <label>Year</label>
+                    <input
+                      type="number"
+                      value={editCar.year}
+                      onChange={(e) =>
+                        setEditCar((p) => ({ ...p, year: e.target.value }))
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="gs-field">
+                    <label>Price (INR)</label>
+                    <input
+                      type="number"
+                      value={editCar.price}
+                      onChange={(e) =>
+                        setEditCar((p) => ({ ...p, price: e.target.value }))
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="gs-field">
+                    <label>Kilometres Driven</label>
+                    <input
+                      type="number"
+                      value={editCar.km}
+                      onChange={(e) =>
+                        setEditCar((p) => ({ ...p, km: e.target.value }))
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="gs-field">
+                    <label>City</label>
+                    <input
+                      type="text"
+                      value={editCar.city}
+                      onChange={(e) =>
+                        setEditCar((p) => ({ ...p, city: e.target.value }))
+                      }
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="gs-field">
+                  <label>Description</label>
+                  <textarea
+                    rows={3}
+                    value={editCar.description || ""}
+                    onChange={(e) =>
+                      setEditCar((p) => ({ ...p, description: e.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className="gs-form-actions">
+                  <button
+                    type="button"
+                    className="gs-secondary-btn"
+                    onClick={() => setEditCar(null)}
+                    disabled={savingEdit}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="gs-primary-btn"
+                    disabled={savingEdit}
+                  >
+                    {savingEdit ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Delete Listing"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
+        confirmText="Delete Listing"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };
 
-export default MyListings;
+export default MyListing;

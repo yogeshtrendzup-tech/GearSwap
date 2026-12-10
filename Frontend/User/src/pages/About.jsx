@@ -103,10 +103,7 @@ const About = () => {
 
       {/* Hero Foreground Content */}
       <div className="about-hero-content">
-        <span className="about-label">
-          <CarFront size={17} />
-          ABOUT GEARSWAP
-        </span>
+       
 
         <h1>
           Making Car Buying & Selling

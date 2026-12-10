@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 
 import "./Contact.css";
+import { toast } from "react-toastify";
+import api from "../utils/api";
+import CustomSelect from "../components/CustomSelect";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -24,6 +27,7 @@ const Contact = () => {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [activeFaq, setActiveFaq] = useState(0);
 
   const faqs = [
@@ -88,22 +92,27 @@ const Contact = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Frontend demo submission.
-    // Connect this form to your backend API later.
-    console.log("Contact Form Data:", formData);
-
-    setSubmitted(true);
-
-    setFormData({
-      name: "",
-      email: "",
-      phone: "",
-      subject: "",
-      message: "",
-    });
+    try {
+      setSubmitting(true);
+      const { data } = await api.post("/contact", formData);
+      toast.success(data?.message || "Message sent successfully!");
+      setSubmitted(true);
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to send message. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -300,29 +309,21 @@ const Contact = () => {
                   <div className="contact-form-group">
                     <label>Subject *</label>
 
-                    <select
+                    <CustomSelect
                       name="subject"
                       value={formData.subject}
-                      onChange={handleChange}
-                      required
-                    >
-                      <option value="">Select Subject</option>
-                      <option value="Buying a Car">
-                        Buying a Car
-                      </option>
-                      <option value="Selling a Car">
-                        Selling a Car
-                      </option>
-                      <option value="Account Support">
-                        Account Support
-                      </option>
-                      <option value="Technical Issue">
-                        Technical Issue
-                      </option>
-                      <option value="General Enquiry">
-                        General Enquiry
-                      </option>
-                    </select>
+                      onChange={(val) =>
+                        setFormData((prev) => ({ ...prev, subject: val }))
+                      }
+                      placeholder="Select Subject"
+                      options={[
+                        "Buying a Car",
+                        "Selling a Car",
+                        "Account Support",
+                        "Technical Issue",
+                        "General Enquiry",
+                      ]}
+                    />
                   </div>
 
                 </div>

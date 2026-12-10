@@ -1,178 +1,265 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  TrendingUp,
-  TrendingDown,
   Users,
   CarFront,
-  IndianRupee,
+  CheckCircle,
   MessageSquare,
   CalendarDays,
-  ArrowUpRight,
-  ArrowDownRight,
   Download,
   BarChart3,
-  PieChart,
+  PieChart as PieChartIcon,
 } from "lucide-react";
-
+import { adminRequest } from "../../utils/adminApi";
+import { useAdminToast } from "../../context/AdminToastContext";
+import CustomSelect from "../../components/CustomSelect";
 import "./Analytics.css";
 
-const revenueData = [
-  { month: "Jan", revenue: 32000 },
-  { month: "Feb", revenue: 45000 },
-  { month: "Mar", revenue: 38000 },
-  { month: "Apr", revenue: 58000 },
-  { month: "May", revenue: 52000 },
-  { month: "Jun", revenue: 72000 },
-  { month: "Jul", revenue: 65000 },
-  { month: "Aug", revenue: 85000 },
-  { month: "Sep", revenue: 68000 },
-  { month: "Oct", revenue: 95000 },
-  { month: "Nov", revenue: 88000 },
-  { month: "Dec", revenue: 110000 },
+const CATEGORY_COLORS = [
+  "#ffc900",
+  "#08090b",
+  "#3478d4",
+  "#168447",
+  "#a14cbb",
+  "#e8710a",
 ];
 
-const userGrowthData = [
-  { month: "Jan", users: 35 },
-  { month: "Feb", users: 48 },
-  { month: "Mar", users: 42 },
-  { month: "Apr", users: 65 },
-  { month: "May", users: 72 },
-  { month: "Jun", users: 90 },
-  { month: "Jul", users: 82 },
-  { month: "Aug", users: 105 },
-  { month: "Sep", users: 120 },
-  { month: "Oct", users: 135 },
-  { month: "Nov", users: 150 },
-  { month: "Dec", users: 175 },
-];
+const PieChart = ({ data, emptyText }) => {
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const total = data.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
 
-const categoryData = [
-  { name: "SUV", cars: 125, percentage: 35 },
-  { name: "Sedan", cars: 90, percentage: 25 },
-  { name: "Hatchback", cars: 75, percentage: 21 },
-  { name: "Luxury", cars: 45, percentage: 13 },
-  { name: "Electric", cars: 22, percentage: 6 },
-];
+  if (total === 0) {
+    return (
+      <div className="pie-chart-empty">
+        <div className="pie-empty-ring" />
+        <p>{emptyText}</p>
+      </div>
+    );
+  }
 
-const enquiryData = [
-  { name: "New", count: 85, percentage: 42 },
-  { name: "Responded", count: 75, percentage: 37 },
-  { name: "Closed", count: 43, percentage: 21 },
-];
+  const size = 180;
+  const center = size / 2;
+  const radius = 82;
+
+  let cumulativeAngle = -Math.PI / 2;
+  const slices = data
+    .filter((item) => item.value > 0)
+    .map((item, idx) => {
+      const value = Number(item.value) || 0;
+      const ratio = value / total;
+      const sliceAngle = ratio * Math.PI * 2;
+      const startAngle = cumulativeAngle;
+      const endAngle = cumulativeAngle + sliceAngle;
+      cumulativeAngle = endAngle;
+
+      const x1 = center + radius * Math.cos(startAngle);
+      const y1 = center + radius * Math.sin(startAngle);
+      const x2 = center + radius * Math.cos(endAngle);
+      const y2 = center + radius * Math.sin(endAngle);
+      const largeArcFlag = sliceAngle > Math.PI ? 1 : 0;
+
+      const pathData = [
+        `M ${center} ${center}`,
+        `L ${x1} ${y1}`,
+        `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+        "Z",
+      ].join(" ");
+
+      return {
+        ...item,
+        idx,
+        ratio,
+        percentage: Math.round(ratio * 1000) / 10,
+        pathData,
+      };
+    });
+
+  const activeSlice =
+    hoveredIndex !== null ? slices.find((s) => s.idx === hoveredIndex) : null;
+
+  return (
+    <div className="pie-chart-container">
+      <div className="pie-svg-wrap">
+        <svg
+          viewBox={`0 0 ${size} ${size}`}
+          className="pie-svg"
+          role="img"
+          aria-label="Pie chart"
+        >
+          {slices.length === 1 ? (
+            <circle
+              cx={center}
+              cy={center}
+              r={radius}
+              fill={slices[0].color}
+              stroke="#ffffff"
+              strokeWidth="2"
+              className="pie-slice"
+              onMouseEnter={() => setHoveredIndex(slices[0].idx)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              <title>{`${slices[0].label}: ${slices[0].value} (${slices[0].percentage}%)`}</title>
+            </circle>
+          ) : (
+            slices.map((slice) => {
+              const isHovered = hoveredIndex === slice.idx;
+              return (
+                <path
+                  key={slice.label}
+                  d={slice.pathData}
+                  fill={slice.color}
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                  className={`pie-slice ${isHovered ? "is-hovered" : ""}`}
+                  onMouseEnter={() => setHoveredIndex(slice.idx)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                >
+                  <title>{`${slice.label}: ${slice.value} (${slice.percentage}%)`}</title>
+                </path>
+              );
+            })
+          )}
+        </svg>
+        <div className="pie-hover-summary">
+          {activeSlice ? (
+            <>
+              <span
+                className="pie-legend-dot"
+                style={{ backgroundColor: activeSlice.color }}
+              />
+              <strong>{activeSlice.label}:</strong> {activeSlice.value} (
+              {activeSlice.percentage}%)
+            </>
+          ) : (
+            <span>Total: {total}</span>
+          )}
+        </div>
+      </div>
+
+      <div className="pie-legend">
+        {data.map((item, idx) => {
+          const val = Number(item.value) || 0;
+          const pct = total > 0 ? Math.round((val / total) * 1000) / 10 : 0;
+          const isHovered = hoveredIndex === idx;
+          return (
+            <div
+              key={item.label}
+              className={`pie-legend-item ${isHovered ? "is-hovered" : ""}`}
+              onMouseEnter={() => val > 0 && setHoveredIndex(idx)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              <div className="pie-legend-left">
+                <span
+                  className="pie-legend-dot"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="pie-legend-label">{item.label}</span>
+              </div>
+              <div className="pie-legend-right">
+                <strong>{val}</strong>
+                <span>({pct}%)</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 const Analytics = () => {
-  const [dateRange, setDateRange] = useState("This Year");
+  const toast = useAdminToast();
+  const [range, setRange] = useState("year");
+  const [analytics, setAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const maxRevenue = Math.max(
-    ...revenueData.map((item) => item.revenue)
-  );
+  const fetchAnalytics = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await adminRequest(`/admin/analytics?range=${range}`);
+      setAnalytics(res);
+    } catch (err) {
+      toast?.error(err.message || "Failed to load analytics.");
+    } finally {
+      setLoading(false);
+    }
+  }, [range]);
 
-  const maxUsers = Math.max(
-    ...userGrowthData.map((item) => item.users)
-  );
+  useEffect(() => {
+    fetchAnalytics();
+  }, [fetchAnalytics]);
+
+  const monthlyListings = analytics?.monthlyStats?.monthlyListings || [];
+  const monthlyUsers = analytics?.monthlyStats?.monthlyUsers || [];
+  const categoryStats = analytics?.categoryStats || [];
+
+  const maxListings = Math.max(1, ...monthlyListings.map((m) => m.count));
+  const maxUsers = Math.max(1, ...monthlyUsers.map((m) => m.count));
 
   const handleExport = () => {
     const csvRows = [
-      ["Month", "Revenue", "New Users"],
-      ...revenueData.map((item, index) => [
+      ["Month", "New Listings", "New Users"],
+      ...monthlyListings.map((item, idx) => [
         item.month,
-        item.revenue,
-        userGrowthData[index].users,
+        item.count,
+        monthlyUsers[idx]?.count || 0,
       ]),
     ];
-
-    const csvContent = csvRows
-      .map((row) => row.join(","))
-      .join("\n");
-
-    const blob = new Blob([csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-
+    const csvContent = csvRows.map((row) => row.join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-
     const link = document.createElement("a");
     link.href = url;
     link.download = "gearswap-analytics.csv";
     link.click();
-
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="analytics-page">
-
-      {/* Header */}
       <div className="analytics-header">
         <div>
           <span className="analytics-subtitle">PERFORMANCE OVERVIEW</span>
           <h1>Analytics</h1>
-          <p>Track your marketplace performance and business growth.</p>
+          <p>Real-time marketplace metrics from Database.</p>
         </div>
 
         <div className="analytics-header-actions">
           <div className="analytics-date-filter">
             <CalendarDays size={17} />
-
-            <select
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-            >
-              <option>This Year</option>
-              <option>Last 30 Days</option>
-              <option>Last 90 Days</option>
-              <option>Last 6 Months</option>
-            </select>
+            <CustomSelect
+              compact
+              value={range}
+              onChange={setRange}
+              ariaLabel="Date range"
+              options={[
+                { value: "year", label: "This Year" },
+                { value: "6months", label: "Last 6 Months" },
+                { value: "30days", label: "Last 30 Days" },
+                { value: "all", label: "All Time" },
+              ]}
+            />
           </div>
 
-          <button
-            className="analytics-export-btn"
-            onClick={handleExport}
-          >
+          <button className="analytics-export-btn" onClick={handleExport}>
             <Download size={17} />
             Export
           </button>
         </div>
       </div>
 
-      {/* Statistics */}
+      {/* Overview Cards (Zero fake revenue) */}
       <div className="analytics-stats">
-
-        <div className="analytics-stat-card">
-          <div className="analytics-stat-top">
-            <div className="analytics-stat-icon revenue-icon">
-              <IndianRupee size={22} />
-            </div>
-
-            <span className="analytics-growth positive">
-              <TrendingUp size={14} />
-              12.8%
-            </span>
-          </div>
-
-          <p>Total Revenue</p>
-          <h2>₹8,45,000</h2>
-          <span className="analytics-stat-note">
-            Compared to previous period
-          </span>
-        </div>
-
         <div className="analytics-stat-card">
           <div className="analytics-stat-top">
             <div className="analytics-stat-icon users-icon">
               <Users size={22} />
             </div>
-
-            <span className="analytics-growth positive">
-              <TrendingUp size={14} />
-              18.5%
-            </span>
           </div>
-
           <p>Total Users</p>
-          <h2>2,450</h2>
+          <h2>{loading ? "..." : analytics?.overview?.totalUsers ?? 0}</h2>
           <span className="analytics-stat-note">
-            Compared to previous period
+            Active: {analytics?.userStats?.active ?? 0} • Blocked:{" "}
+            {analytics?.userStats?.blocked ?? 0}
           </span>
         </div>
 
@@ -181,17 +268,29 @@ const Analytics = () => {
             <div className="analytics-stat-icon cars-icon">
               <CarFront size={22} />
             </div>
-
-            <span className="analytics-growth positive">
-              <TrendingUp size={14} />
-              8.2%
-            </span>
           </div>
-
           <p>Total Car Listings</p>
-          <h2>1,280</h2>
+          <h2>{loading ? "..." : analytics?.overview?.totalCars ?? 0}</h2>
           <span className="analytics-stat-note">
-            Compared to previous period
+            Pending: {analytics?.carStats?.pending ?? 0} • Rejected:{" "}
+            {analytics?.carStats?.rejected ?? 0}
+          </span>
+        </div>
+
+        <div className="analytics-stat-card">
+          <div className="analytics-stat-top">
+            <div className="analytics-stat-icon revenue-icon">
+              <CheckCircle size={22} />
+            </div>
+          </div>
+          <p>Active / Sold Cars</p>
+          <h2>
+            {loading
+              ? "..."
+              : `${analytics?.overview?.activeListings ?? 0} / ${analytics?.overview?.soldCars ?? 0}`}
+          </h2>
+          <span className="analytics-stat-note">
+            Live active vs completed sales
           </span>
         </div>
 
@@ -200,322 +299,170 @@ const Analytics = () => {
             <div className="analytics-stat-icon enquiries-icon">
               <MessageSquare size={22} />
             </div>
-
-            <span className="analytics-growth negative">
-              <TrendingDown size={14} />
-              3.4%
-            </span>
           </div>
-
           <p>Total Enquiries</p>
-          <h2>203</h2>
+          <h2>{loading ? "..." : analytics?.overview?.totalEnquiries ?? 0}</h2>
           <span className="analytics-stat-note">
-            Compared to previous period
+            New: {analytics?.enquiryStats?.new ?? 0} • Responded:{" "}
+            {analytics?.enquiryStats?.responded ?? 0}
           </span>
         </div>
-
       </div>
 
-      {/* Revenue and User Growth */}
+      {/* Monthly Charts */}
       <div className="analytics-main-grid">
-
-        {/* Revenue Chart */}
         <div className="analytics-card revenue-chart-card">
-
           <div className="analytics-card-header">
             <div>
-              <h2>Revenue Overview</h2>
-              <p>Monthly revenue performance</p>
+              <h2>Monthly Car Listings</h2>
+              <p>Listings submitted per month</p>
             </div>
-
             <div className="chart-header-icon">
               <BarChart3 size={20} />
             </div>
           </div>
 
-          <div className="revenue-chart-summary">
-            <h3>₹8,45,000</h3>
-
-            <span className="chart-growth">
-              <ArrowUpRight size={16} />
-              12.8%
-            </span>
-          </div>
-
-          <div className="revenue-chart">
-
-            <div className="revenue-y-axis">
-              <span>₹1.2L</span>
-              <span>₹90K</span>
-              <span>₹60K</span>
-              <span>₹30K</span>
-              <span>₹0</span>
-            </div>
-
-            <div className="revenue-chart-area">
-
-              <div className="revenue-grid-lines">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              gap: "8px",
+              height: "180px",
+              paddingTop: "20px",
+            }}
+          >
+            {monthlyListings.map((m) => (
+              <div
+                key={m.month}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "6px",
+                  height: "100%",
+                  justifyContent: "flex-end",
+                }}
+              >
+                <div
+                  style={{
+                    width: "100%",
+                    maxWidth: "22px",
+                    height: `${Math.max(4, (m.count / maxListings) * 140)}px`,
+                    background: "#ffc900",
+                    borderRadius: "6px 6px 0 0",
+                  }}
+                  title={`${m.month}: ${m.count} listings`}
+                />
+                <span style={{ fontSize: "11px" }}>{m.month}</span>
               </div>
-
-              <div className="revenue-bars">
-                {revenueData.map((item) => (
-                  <div
-                    className="revenue-bar-wrapper"
-                    key={item.month}
-                    title={`${item.month}: ₹${item.revenue.toLocaleString("en-IN")}`}
-                  >
-                    <div
-                      className="revenue-bar"
-                      style={{
-                        height: `${(item.revenue / maxRevenue) * 100}%`,
-                      }}
-                    ></div>
-
-                    <span>{item.month}</span>
-                  </div>
-                ))}
-              </div>
-
-            </div>
-
+            ))}
           </div>
-
         </div>
 
-        {/* User Growth */}
-        <div className="analytics-card user-growth-card">
-
+        <div className="analytics-card">
           <div className="analytics-card-header">
             <div>
-              <h2>User Growth</h2>
-              <p>New registrations per month</p>
-            </div>
-
-            <div className="chart-header-icon">
-              <Users size={20} />
+              <h2>Monthly User Registrations</h2>
+              <p>New accounts created per month</p>
             </div>
           </div>
 
-          <div className="user-growth-summary">
-            <h3>1,124</h3>
-
-            <span className="chart-growth">
-              <ArrowUpRight size={16} />
-              18.5%
-            </span>
-          </div>
-
-          <div className="user-growth-chart">
-
-            <div className="user-growth-bars">
-              {userGrowthData.map((item) => (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              gap: "8px",
+              height: "180px",
+              paddingTop: "20px",
+            }}
+          >
+            {monthlyUsers.map((m) => (
+              <div
+                key={m.month}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "6px",
+                  height: "100%",
+                  justifyContent: "flex-end",
+                }}
+              >
                 <div
-                  className="user-growth-bar-wrapper"
-                  key={item.month}
-                  title={`${item.month}: ${item.users} users`}
-                >
-                  <div
-                    className="user-growth-bar"
-                    style={{
-                      height: `${(item.users / maxUsers) * 100}%`,
-                    }}
-                  ></div>
-
-                  <span>{item.month}</span>
-                </div>
-              ))}
-            </div>
-
+                  style={{
+                    width: "100%",
+                    maxWidth: "22px",
+                    height: `${Math.max(4, (m.count / maxUsers) * 140)}px`,
+                    background: "#08090b",
+                    borderRadius: "6px 6px 0 0",
+                  }}
+                  title={`${m.month}: ${m.count} users`}
+                />
+                <span style={{ fontSize: "11px" }}>{m.month}</span>
+              </div>
+            ))}
           </div>
-
-          <div className="user-growth-footer">
-            <div>
-              <span className="growth-dot"></span>
-              New registered users
-            </div>
-
-            <strong>+175 this month</strong>
-          </div>
-
         </div>
-
       </div>
 
-      {/* Bottom Analytics */}
-      <div className="analytics-bottom-grid">
-
-        {/* Categories */}
-        <div className="analytics-card category-analytics-card">
-
+      {/* Category & Enquiry Breakdown */}
+      <div className="analytics-bottom-grid" style={{ marginTop: "20px" }}>
+        <div className="analytics-card">
           <div className="analytics-card-header">
             <div>
               <h2>Cars by Category</h2>
-              <p>Distribution of listed vehicles</p>
+              <p>Distribution across vehicle categories</p>
             </div>
-
             <div className="chart-header-icon">
-              <PieChart size={20} />
+              <PieChartIcon size={20} />
             </div>
           </div>
 
-          <div className="category-analytics-total">
-            <h3>357</h3>
-            <span>Total Cars</span>
-          </div>
-
-          <div className="category-progress-list">
-
-            {categoryData.map((category, index) => (
-              <div className="category-progress-item" key={category.name}>
-
-                <div className="category-progress-info">
-                  <span>{category.name}</span>
-
-                  <strong>
-                    {category.cars}
-                    <small> ({category.percentage}%)</small>
-                  </strong>
-                </div>
-
-                <div className="category-progress-track">
-                  <div
-                    className={`category-progress-fill fill-${index + 1}`}
-                    style={{
-                      width: `${category.percentage}%`,
-                    }}
-                  ></div>
-                </div>
-
-              </div>
-            ))}
-
-          </div>
-
+          <PieChart
+            data={categoryStats.map((cat, idx) => ({
+              label: cat.name,
+              value: cat.cars ?? 0,
+              color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+            }))}
+            emptyText="No category data yet."
+          />
         </div>
 
-        {/* Enquiries */}
-        <div className="analytics-card enquiry-analytics-card">
-
+        <div className="analytics-card">
           <div className="analytics-card-header">
             <div>
-              <h2>Enquiry Overview</h2>
-              <p>Current enquiry status distribution</p>
+              <h2>Enquiry Status Breakdown</h2>
+              <p>Overview of buyer & seller enquiries</p>
             </div>
-
             <div className="chart-header-icon">
               <MessageSquare size={20} />
             </div>
           </div>
 
-          <div className="enquiry-total">
-            <h3>203</h3>
-            <span>Total Enquiries</span>
-          </div>
-
-          <div className="enquiry-status-list">
-
-            {enquiryData.map((item, index) => (
-              <div className="enquiry-status-item" key={item.name}>
-
-                <div className="enquiry-status-info">
-                  <div>
-                    <span className={`enquiry-status-dot status-${index + 1}`}></span>
-                    <span>{item.name}</span>
-                  </div>
-
-                  <strong>{item.count}</strong>
-                </div>
-
-                <div className="enquiry-progress-track">
-                  <div
-                    className={`enquiry-progress-fill status-fill-${index + 1}`}
-                    style={{
-                      width: `${item.percentage}%`,
-                    }}
-                  ></div>
-                </div>
-
-                <span className="enquiry-percentage">
-                  {item.percentage}% of total enquiries
-                </span>
-
-              </div>
-            ))}
-
-          </div>
-
+          <PieChart
+            data={[
+              {
+                label: "New",
+                value: analytics?.enquiryStats?.new ?? 0,
+                color: "#ffc900",
+              },
+              {
+                label: "Responded",
+                value: analytics?.enquiryStats?.responded ?? 0,
+                color: "#168447",
+              },
+              {
+                label: "Closed",
+                value: analytics?.enquiryStats?.closed ?? 0,
+                color: "#08090b",
+              },
+            ]}
+            emptyText="No enquiry data yet."
+          />
         </div>
-
       </div>
-
-      {/* Top Categories Table */}
-      <div className="analytics-card top-categories-card">
-
-        <div className="analytics-card-header">
-          <div>
-            <h2>Top Performing Categories</h2>
-            <p>Categories with the highest number of listings</p>
-          </div>
-        </div>
-
-        <div className="analytics-table-wrapper">
-          <table className="analytics-table">
-
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Total Cars</th>
-                <th>Share</th>
-                <th>Performance</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {categoryData.map((category, index) => (
-                <tr key={category.name}>
-
-                  <td>
-                    <div className="analytics-category-name">
-                      <span className="analytics-rank">
-                        0{index + 1}
-                      </span>
-
-                      <strong>{category.name}</strong>
-                    </div>
-                  </td>
-
-                  <td>{category.cars}</td>
-
-                  <td>{category.percentage}%</td>
-
-                  <td>
-                    <div className="analytics-performance">
-                      <div>
-                        <span
-                          style={{
-                            width: `${category.percentage}%`,
-                          }}
-                        ></span>
-                      </div>
-
-                      <strong>{category.percentage}%</strong>
-                    </div>
-                  </td>
-
-                </tr>
-              ))}
-            </tbody>
-
-          </table>
-        </div>
-
-      </div>
-
     </div>
   );
 };

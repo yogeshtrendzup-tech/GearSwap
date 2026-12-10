@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Plus,
   Search,
@@ -8,528 +8,592 @@ import {
   Tags,
   CheckCircle,
   XCircle,
-  CarFront,
-  FolderOpen,
 } from "lucide-react";
-
+import { adminRequest } from "../../utils/adminApi";
+import { useAdminToast } from "../../context/AdminToastContext";
+import CustomSelect from "../../components/CustomSelect";
 import "./Categories.css";
 
-const initialCategories = [
-  {
-    id: 1,
-    name: "SUV",
-    description: "Sport Utility Vehicles",
-    cars: 24,
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Sedan",
-    description: "Comfortable passenger cars",
-    cars: 18,
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Hatchback",
-    description: "Compact and affordable cars",
-    cars: 32,
-    status: "Active",
-  },
-  {
-    id: 4,
-    name: "Luxury",
-    description: "Premium luxury vehicles",
-    cars: 12,
-    status: "Active",
-  },
-  {
-    id: 5,
-    name: "Electric",
-    description: "Electric powered vehicles",
-    cars: 8,
-    status: "Inactive",
-  },
-  {
-    id: 6,
-    name: "Sports",
-    description: "High-performance sports cars",
-    cars: 6,
-    status: "Active",
-  },
-];
-
 const Categories = () => {
-  const [categories, setCategories] = useState(initialCategories);
-
+  const toast = useAdminToast();
+  const [categories, setCategories] = useState([]);
+  const [summary, setSummary] = useState({
+    totalCategories: 0,
+    activeCategories: 0,
+    inactiveCategories: 0,
+    totalCarsAcrossCategories: 0,
+  });
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
+  const [carFilter, setCarFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("name-asc");
 
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    status: "Active",
+    status: "active",
   });
 
-  // Statistics
-  const totalCategories = categories.length;
+  const fetchCategories = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (searchTerm.trim()) params.set("search", searchTerm.trim());
+      if (filterStatus !== "All") params.set("status", filterStatus.toLowerCase());
+      if (carFilter !== "all") params.set("carFilter", carFilter);
+      if (sortBy) params.set("sort", sortBy);
 
-  const activeCategories = categories.filter(
-    (category) => category.status === "Active"
-  ).length;
+      const res = await adminRequest(`/admin/categories?${params.toString()}`);
+      setCategories(res.categories || []);
+      if (res.summary) setSummary(res.summary);
+    } catch (err) {
+      toast?.error(err.message || "Failed to load categories.");
+    } finally {
+      setLoading(false);
+    }
+  }, [searchTerm, filterStatus, carFilter, sortBy]);
 
-  const inactiveCategories = categories.filter(
-    (category) => category.status === "Inactive"
-  ).length;
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
-  const totalCars = categories.reduce(
-    (total, category) => total + category.cars,
-    0
-  );
-
-  // Search and filter
-  const filteredCategories = categories.filter((category) => {
-    const matchesSearch =
-      category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      category.description.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesStatus =
-      filterStatus === "All" || category.status === filterStatus;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  // Open add modal
-  const handleAddCategory = () => {
+  const openCreateModal = () => {
     setEditingCategory(null);
-
-    setFormData({
-      name: "",
-      description: "",
-      status: "Active",
-    });
-
+    setFormData({ name: "", description: "", status: "active" });
     setShowModal(true);
   };
 
-  // Open edit modal
-  const handleEditCategory = (category) => {
-    setEditingCategory(category);
-
+  const openEditModal = (cat) => {
+    setEditingCategory(cat);
     setFormData({
-      name: category.name,
-      description: category.description,
-      status: category.status,
+      name: cat.name,
+      description: cat.description || "",
+      status: cat.status || "active",
     });
-
     setShowModal(true);
   };
 
-  // Input handler
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // Save category
-  const handleSubmit = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-
     if (!formData.name.trim()) {
-      alert("Please enter category name.");
+      toast?.error("Category name is required.");
       return;
     }
 
-    const duplicateCategory = categories.find(
-      (category) =>
-        category.name.toLowerCase() === formData.name.trim().toLowerCase() &&
-        category.id !== editingCategory?.id
-    );
-
-    if (duplicateCategory) {
-      alert("This category already exists.");
-      return;
+    try {
+      if (editingCategory) {
+        await adminRequest(`/admin/categories/${editingCategory._id}`, {
+          method: "PUT",
+          body: JSON.stringify(formData),
+        });
+        toast?.success("Category updated successfully!");
+      } else {
+        await adminRequest("/admin/categories", {
+          method: "POST",
+          body: JSON.stringify(formData),
+        });
+        toast?.success("Category created successfully!");
+      }
+      setShowModal(false);
+      fetchCategories();
+    } catch (err) {
+      toast?.error(err.message || "Failed to save category.");
     }
-
-    if (editingCategory) {
-      setCategories((prev) =>
-        prev.map((category) =>
-          category.id === editingCategory.id
-            ? {
-                ...category,
-                name: formData.name.trim(),
-                description: formData.description.trim(),
-                status: formData.status,
-              }
-            : category
-        )
-      );
-    } else {
-      const newCategory = {
-        id: Date.now(),
-        name: formData.name.trim(),
-        description: formData.description.trim(),
-        cars: 0,
-        status: formData.status,
-      };
-
-      setCategories((prev) => [newCategory, ...prev]);
-    }
-
-    setShowModal(false);
   };
 
-  // Toggle category status
-  const handleToggleStatus = (id) => {
-    setCategories((prev) =>
-      prev.map((category) =>
-        category.id === id
-          ? {
-              ...category,
-              status:
-                category.status === "Active" ? "Inactive" : "Active",
-            }
-          : category
-      )
-    );
+  const handleToggleStatus = async (cat) => {
+    const nextStatus = cat.status === "active" ? "inactive" : "active";
+    try {
+      await adminRequest(`/admin/categories/${cat._id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      toast?.success(`Category marked as ${nextStatus}.`);
+      fetchCategories();
+    } catch (err) {
+      toast?.error(err.message || "Failed to update category status.");
+    }
   };
 
-  // Delete category
-  const handleDeleteCategory = (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this category?"
-    );
-
-    if (!confirmed) return;
-
-    setCategories((prev) =>
-      prev.filter((category) => category.id !== id)
-    );
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await adminRequest(`/admin/categories/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      toast?.success("Category deleted successfully.");
+      setDeleteTarget(null);
+      fetchCategories();
+    } catch (err) {
+      toast?.error(err.message || "Failed to delete category.");
+      setDeleteTarget(null);
+    }
   };
 
   return (
     <div className="categories-page">
-
-      {/* Page Header */}
-      <div className="categories-header">
+      <div
+        className="categories-header"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "12px",
+          marginBottom: "20px",
+        }}
+      >
         <div>
-          <span className="categories-subtitle">MANAGEMENT</span>
-          <h1>Manage Categories</h1>
-          <p>Organize and manage your vehicle categories.</p>
+          <span className="manage-subtitle">ORGANIZATION</span>
+          <h1>Car Categories</h1>
+          <p>Manage car categories, status, and live listing counts.</p>
         </div>
 
         <button
-          className="add-category-btn"
-          onClick={handleAddCategory}
+          type="button"
+          onClick={openCreateModal}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "10px 18px",
+            borderRadius: "10px",
+            border: "none",
+            background: "#ffc900",
+            color: "#08090b",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
         >
-          <Plus size={19} />
-          Add Category
+          <Plus size={18} /> Add Category
         </button>
       </div>
 
-      {/* Statistics */}
-      <div className="category-stats">
-
-        <div className="category-stat-card">
-          <div className="category-stat-icon yellow">
-            <Tags size={22} />
+      {/* Category Statistics */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+          gap: "14px",
+          marginBottom: "20px",
+        }}
+      >
+        {[
+          { label: "Total Categories", value: summary.totalCategories },
+          { label: "Active Categories", value: summary.activeCategories },
+          { label: "Inactive Categories", value: summary.inactiveCategories },
+          {
+            label: "Total Cars Across Categories",
+            value: summary.totalCarsAcrossCategories,
+          },
+        ].map((stat) => (
+          <div
+            key={stat.label}
+            style={{
+              background: "#fff",
+              borderRadius: "14px",
+              padding: "16px 18px",
+              boxShadow: "0 4px 14px rgba(8,9,11,0.05)",
+            }}
+          >
+            <div style={{ fontSize: "12.5px", color: "#666", marginBottom: "6px" }}>
+              {stat.label}
+            </div>
+            <strong style={{ fontSize: "24px", color: "#08090b" }}>
+              {stat.value}
+            </strong>
           </div>
-
-          <div>
-            <p>Total Categories</p>
-            <h2>{totalCategories}</h2>
-          </div>
-        </div>
-
-        <div className="category-stat-card">
-          <div className="category-stat-icon green">
-            <CheckCircle size={22} />
-          </div>
-
-          <div>
-            <p>Active Categories</p>
-            <h2>{activeCategories}</h2>
-          </div>
-        </div>
-
-        <div className="category-stat-card">
-          <div className="category-stat-icon red">
-            <XCircle size={22} />
-          </div>
-
-          <div>
-            <p>Inactive Categories</p>
-            <h2>{inactiveCategories}</h2>
-          </div>
-        </div>
-
-        <div className="category-stat-card">
-          <div className="category-stat-icon blue">
-            <CarFront size={22} />
-          </div>
-
-          <div>
-            <p>Total Listed Cars</p>
-            <h2>{totalCars}</h2>
-          </div>
-        </div>
-
+        ))}
       </div>
 
-      {/* Category Content */}
-      <div className="categories-content">
-
-        <div className="categories-toolbar">
-          <div>
-            <h2>All Categories</h2>
-            <p>Manage your vehicle category list</p>
-          </div>
-
-          <div className="categories-filters">
-
-            <div className="category-search">
-              <Search size={18} />
-
-              <input
-                type="text"
-                placeholder="Search category..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-            >
-              <option value="All">All Status</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-
-          </div>
+      {/* Filters & Sorting */}
+      <div
+        style={{
+          display: "flex",
+          gap: "12px",
+          flexWrap: "wrap",
+          marginBottom: "20px",
+          alignItems: "center",
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            minWidth: "220px",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            background: "#fff",
+            padding: "10px 14px",
+            borderRadius: "10px",
+            border: "1px solid rgba(8,9,11,0.12)",
+          }}
+        >
+          <Search size={17} />
+          <input
+            type="text"
+            placeholder="Search categories..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{ border: "none", outline: "none", width: "100%" }}
+          />
         </div>
 
-        {/* Table */}
-        <div className="categories-table-wrapper">
+        <CustomSelect
+          compact
+          value={carFilter}
+          onChange={setCarFilter}
+          ariaLabel="Filter by cars"
+          options={[
+            { value: "all", label: "All Categories" },
+            { value: "has-cars", label: "Has Cars" },
+            { value: "no-cars", label: "Zero Cars" },
+          ]}
+        />
 
-          <table className="categories-table">
+        <CustomSelect
+          compact
+          value={sortBy}
+          onChange={setSortBy}
+          ariaLabel="Sort categories"
+          options={[
+            { value: "name-asc", label: "Name A–Z" },
+            { value: "name-desc", label: "Name Z–A" },
+            { value: "most-cars", label: "Most Cars" },
+            { value: "least-cars", label: "Least Cars" },
+          ]}
+        />
+
+        <div style={{ display: "flex", gap: "8px" }}>
+          {["All", "Active", "Inactive"].map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setFilterStatus(st)}
+              style={{
+                padding: "8px 16px",
+                borderRadius: "999px",
+                border: "1px solid rgba(8,9,11,0.12)",
+                background: filterStatus === st ? "#08090b" : "#fff",
+                color: filterStatus === st ? "#ffc900" : "#08090b",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Table */}
+      {loading ? (
+        <p>Loading categories...</p>
+      ) : categories.length === 0 ? (
+        <div
+          style={{
+            background: "#fff",
+            padding: "40px",
+            borderRadius: "16px",
+            textAlign: "center",
+          }}
+        >
+          <Tags size={36} />
+          <h3>No categories found</h3>
+        </div>
+      ) : (
+        <div
+          style={{
+            background: "#fff",
+            borderRadius: "16px",
+            boxShadow: "0 6px 18px rgba(8,9,11,0.06)",
+            overflowX: "auto",
+          }}
+        >
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              minWidth: "760px",
+            }}
+          >
             <thead>
-              <tr>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Listed Cars</th>
-                <th>Status</th>
-                <th>Actions</th>
+              <tr
+                style={{
+                  background: "#08090b",
+                  color: "#f5f3ef",
+                  textAlign: "left",
+                  fontSize: "13px",
+                }}
+              >
+                <th style={{ padding: "14px 16px" }}>Category Name</th>
+                <th style={{ padding: "14px 16px" }}>Total Cars</th>
+                <th style={{ padding: "14px 16px" }}>Active Cars</th>
+                <th style={{ padding: "14px 16px" }}>Pending Cars</th>
+                <th style={{ padding: "14px 16px" }}>Sold Cars</th>
+                <th style={{ padding: "14px 16px" }}>Status</th>
+                <th style={{ padding: "14px 16px" }}>Actions</th>
               </tr>
             </thead>
-
             <tbody>
-              {filteredCategories.length > 0 ? (
-                filteredCategories.map((category) => (
-                  <tr key={category.id}>
-
-                    <td>
-                      <div className="category-name-cell">
-                        <div className="category-table-icon">
-                          <FolderOpen size={20} />
-                        </div>
-
-                        <span>{category.name}</span>
+              {categories.map((cat) => (
+                <tr
+                  key={cat._id}
+                  style={{ borderBottom: "1px solid rgba(8,9,11,0.08)" }}
+                >
+                  <td style={{ padding: "14px 16px" }}>
+                    <strong>{cat.name}</strong>
+                    {cat.description && (
+                      <div style={{ fontSize: "12px", color: "#666" }}>
+                        {cat.description}
                       </div>
-                    </td>
-
-                    <td>
-                      <span className="category-description">
-                        {category.description || "No description"}
-                      </span>
-                    </td>
-
-                    <td>
-                      <span className="category-car-count">
-                        <CarFront size={16} />
-                        {category.cars} Cars
-                      </span>
-                    </td>
-
-                    <td>
-                      <span
-                        className={`category-status ${
-                          category.status === "Active"
-                            ? "active"
-                            : "inactive"
-                        }`}
+                    )}
+                  </td>
+                  <td style={{ padding: "14px 16px", fontWeight: 700 }}>
+                    {cat.totalCars ?? 0}
+                  </td>
+                  <td style={{ padding: "14px 16px", color: "#15803d", fontWeight: 600 }}>
+                    {cat.activeCars ?? 0}
+                  </td>
+                  <td style={{ padding: "14px 16px", color: "#b45309", fontWeight: 600 }}>
+                    {cat.pendingCars ?? 0}
+                  </td>
+                  <td style={{ padding: "14px 16px", color: "#374151", fontWeight: 600 }}>
+                    {cat.soldCars ?? 0}
+                  </td>
+                  <td style={{ padding: "14px 16px" }}>
+                    <span
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: "999px",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        background:
+                          cat.status === "active"
+                            ? "rgba(22,163,74,0.12)"
+                            : "rgba(8,9,11,0.08)",
+                        color: cat.status === "active" ? "#15803d" : "#555",
+                      }}
+                    >
+                      {cat.status === "active" ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+                  <td style={{ padding: "14px 16px" }}>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(cat)}
+                        style={{
+                          padding: "6px 10px",
+                          borderRadius: "8px",
+                          border: "1px solid #ddd",
+                          background: "#f5f3ef",
+                          cursor: "pointer",
+                        }}
                       >
-                        <span className="status-dot"></span>
-                        {category.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="category-actions">
-
-                        <button
-                          className="category-edit-btn"
-                          title="Edit Category"
-                          onClick={() => handleEditCategory(category)}
-                        >
-                          <Pencil size={17} />
-                        </button>
-
-                        <button
-                          className="category-delete-btn"
-                          title="Delete Category"
-                          onClick={() =>
-                            handleDeleteCategory(category.id)
-                          }
-                        >
-                          <Trash2 size={17} />
-                        </button>
-
-                        <button
-                          className={`category-toggle-btn ${
-                            category.status === "Active"
-                              ? "deactivate"
-                              : "activate"
-                          }`}
-                          onClick={() =>
-                            handleToggleStatus(category.id)
-                          }
-                        >
-                          {category.status === "Active"
-                            ? "Deactivate"
-                            : "Activate"}
-                        </button>
-
-                      </div>
-                    </td>
-
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="5">
-                    <div className="category-empty-state">
-                      <FolderOpen size={35} />
-                      <h3>No Categories Found</h3>
-                      <p>Try changing your search or filter.</p>
+                        <Pencil size={13} /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(cat)}
+                        style={{
+                          padding: "6px 10px",
+                          borderRadius: "8px",
+                          border: "none",
+                          background: "#ffc900",
+                          color: "#08090b",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {cat.status === "active" ? (
+                          <>
+                            <XCircle size={13} /> Deactivate
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle size={13} /> Activate
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(cat)}
+                        style={{
+                          padding: "6px 10px",
+                          borderRadius: "8px",
+                          border: "none",
+                          background: "#dc2626",
+                          color: "#fff",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
                     </div>
                   </td>
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
-
-        </div>
-
-        <div className="categories-footer">
-          Showing {filteredCategories.length} of {totalCategories} categories
-        </div>
-
-      </div>
-
-      {/* Add / Edit Modal */}
-      {showModal && (
-        <div
-          className="category-modal-overlay"
-          onClick={() => setShowModal(false)}
-        >
-          <div
-            className="category-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-
-            <div className="category-modal-header">
-              <div>
-                <h2>
-                  {editingCategory ? "Edit Category" : "Add New Category"}
-                </h2>
-
-                <p>
-                  {editingCategory
-                    ? "Update your category details."
-                    : "Create a new vehicle category."}
-                </p>
-              </div>
-
-              <button
-                className="category-modal-close"
-                onClick={() => setShowModal(false)}
-              >
-                <X size={21} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-
-              <div className="category-form-group">
-                <label>Category Name *</label>
-
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="e.g. SUV, Sedan, Hatchback"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="category-form-group">
-                <label>Description</label>
-
-                <textarea
-                  name="description"
-                  placeholder="Enter category description..."
-                  value={formData.description}
-                  onChange={handleChange}
-                  rows="4"
-                />
-              </div>
-
-              <div className="category-form-group">
-                <label>Status</label>
-
-                <select
-                  name="status"
-                  value={formData.status}
-                  onChange={handleChange}
-                >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-              </div>
-
-              <div className="category-modal-actions">
-                <button
-                  type="button"
-                  className="category-cancel-btn"
-                  onClick={() => setShowModal(false)}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="category-save-btn"
-                >
-                  {editingCategory ? "Update Category" : "Create Category"}
-                </button>
-              </div>
-
-            </form>
-
-          </div>
         </div>
       )}
 
+      {showModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.6)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            padding: "20px",
+          }}
+        >
+          <form
+            onSubmit={handleSave}
+            style={{
+              background: "#fff",
+              borderRadius: "16px",
+              maxWidth: "420px",
+              width: "100%",
+              padding: "24px",
+              position: "relative",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              style={{
+                position: "absolute",
+                top: "14px",
+                right: "14px",
+                border: "none",
+                background: "#f5f3ef",
+                borderRadius: "50%",
+                width: "32px",
+                height: "32px",
+                cursor: "pointer",
+              }}
+            >
+              <X size={16} />
+            </button>
+            <h3>{editingCategory ? "Edit Category" : "Add Category"}</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <input
+                type="text"
+                placeholder="Category name (e.g. SUV)"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData((p) => ({ ...p, name: e.target.value }))
+                }
+                style={{
+                  padding: "10px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                }}
+                required
+              />
+              <textarea
+                rows={3}
+                placeholder="Description..."
+                value={formData.description}
+                onChange={(e) =>
+                  setFormData((p) => ({ ...p, description: e.target.value }))
+                }
+                style={{
+                  padding: "10px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                }}
+              />
+              <CustomSelect
+                value={formData.status}
+                onChange={(val) =>
+                  setFormData((p) => ({ ...p, status: val }))
+                }
+                options={[
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+              />
+              <button
+                type="submit"
+                style={{
+                  padding: "10px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#ffc900",
+                  color: "#08090b",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {editingCategory ? "Save Changes" : "Create Category"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.6)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            padding: "20px",
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: "16px",
+              maxWidth: "400px",
+              width: "100%",
+              padding: "24px",
+            }}
+          >
+            <h3>Delete Category</h3>
+            <p>Delete "{deleteTarget.name}"?</p>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "10px",
+              }}
+            >
+              <button type="button" onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                style={{
+                  background: "#dc2626",
+                  color: "#fff",
+                  border: "none",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

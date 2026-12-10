@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
 const Navbar = () => {
+  const { isAuthenticated } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
@@ -73,29 +75,48 @@ const Navbar = () => {
             </NavLink>
           ))}
 
-          {/* Mobile Login */}
+          {/* Mobile Auth / Dashboard */}
           <div className="mobile-auth">
-            <Link
-              to="/login"
-              onClick={closeMenu}
-              className="mobile-login"
-            >
-              Login
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/user/dashboard"
+                onClick={closeMenu}
+                className="mobile-login"
+              >
+                My Account
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                onClick={closeMenu}
+                className="mobile-login"
+              >
+                Login
+              </Link>
+            )}
           </div>
         </nav>
 
         {/* Navbar Right */}
         <div className="navbar-right">
 
-          {/* Login Button */}
+          {/* Login / Dashboard Button */}
           <div className="auth-buttons">
-            <Link to="/login" className="register-btn">
-              <span className="login-flip">
-                <span>Login</span>
-                <span aria-hidden="true">Login</span>
-              </span>
-            </Link>
+            {isAuthenticated ? (
+              <Link to="/user/dashboard" className="register-btn">
+                <span className="login-flip">
+                  <span>My Account</span>
+                  <span aria-hidden="true">My Account</span>
+                </span>
+              </Link>
+            ) : (
+              <Link to="/login" className="register-btn">
+                <span className="login-flip">
+                  <span>Login</span>
+                  <span aria-hidden="true">Login</span>
+                </span>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu */}

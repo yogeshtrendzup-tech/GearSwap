@@ -11,12 +11,14 @@ import {
 } from "lucide-react";
 
 import "./AdminLogin.css";
+import { adminRequest } from "../../utils/adminApi";
+import { useAdminToast } from "../../context/AdminToastContext";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
+  const toast = useAdminToast();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -51,40 +53,20 @@ const AdminLogin = () => {
       setLoading(true);
       setError("");
 
-      /*
-        Connect your admin login API here.
-
-        Example:
-
-        const response = await axios.post(
-          `${BackendUrl}/api/admin/login`,
-          formData
-        );
-
-        if (response.data.success) {
-          const token = response.data.token;
-
-          if (rememberMe) {
-            localStorage.setItem("adminToken", token);
-          } else {
-            sessionStorage.setItem("adminToken", token);
-          }
-
-          navigate("/admin/dashboard");
-        }
-      */
-
-      console.log("Admin Login Data:", {
-        ...formData,
-        rememberMe,
+      const data = await adminRequest("/admin/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+        }),
       });
 
-      setError("Please connect your admin login API.");
-
+      if (data.success) {
+        toast?.success("Admin login successful!");
+        navigate("/admin/dashboard");
+      }
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Something went wrong. Please try again."
-      );
+      setError(err.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }
@@ -235,30 +217,6 @@ const AdminLogin = () => {
               </div>
 
             </div>
-
-            {/* Remember Me & Forgot Password */}
-            {/* <div className="admin-login-options"> */}
-
-              {/* <label className="admin-remember-me">
-
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-
-                <span>Remember Me</span>
-
-              </label> */}
-
-              {/* <Link
-                to="/admin/forgot-password"
-                className="admin-forgot-password"
-              >
-                Forgot Password?
-              </Link> */}
-
-            {/* </div> */}
 
             {/* Error */}
             {error && (

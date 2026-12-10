@@ -1,5 +1,10 @@
-import React, { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
+import { useDashboard } from "../context/DashboardContext";
+import { DEFAULT_CAR_IMAGE } from "../utils/formatters";
 import {
   ArrowLeft,
   ArrowRight,
@@ -66,11 +71,130 @@ const carData = [
 
 const CarDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { addFavourite, removeFavourite, refreshDashboard } = useDashboard();
 
-  const car = carData.find((item) => item.id === id);
-      console.log(car)
+  const [car, setCar] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [enquiryMsg, setEnquiryMsg] = useState("");
+  const [sendingEnquiry, setSendingEnquiry] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    api
+      .get(`/cars/${id}`)
+      .then((res) => {
+        if (!active || !res.data?.car) return;
+        const c = res.data.car;
+        setCar({
+          id: c._id,
+          name: c.name || `${c.brand} ${c.model}`,
+          brand: c.brand,
+          model: c.model,
+          categoryName: c.category?.name || "",
+          year: c.year,
+          price: c.price,
+          originalPrice: Math.round(c.price * 1.1),
+          images: c.images?.length ? c.images : [DEFAULT_CAR_IMAGE],
+          fuel: c.fuel,
+          transmission: c.transmission,
+          mileage: `${Number(c.km || 0).toLocaleString("en-IN")} km`,
+          owners: c.ownership || "1st Owner",
+          location: c.city,
+          color: "Standard",
+          seats: "5 Seats",
+          registration: c.registrationLocation || "N/A",
+          description: c.description || "",
+          features: ["Verified Documents", "Service History", "ABS", "Airbags"],
+          seller: {
+            name: c.seller?.name || "Verified Seller",
+            type: "GearSwap Member",
+            location: c.seller?.city || c.city,
+            phone: c.seller?.phone || "",
+          },
+        });
+      })
+      .catch(() => {
+        if (active) setCar(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    if (isAuthenticated) {
+      api
+        .get(`/user/favourites/${id}/check`)
+        .then((res) => {
+          if (active) setIsFavorite(Boolean(res.data?.isFavourite));
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [id, isAuthenticated]);
+
+  const handleToggleFavorite = async () => {
+    if (!isAuthenticated) {
+      toast.info("Please login to save cars to favourites.");
+      navigate("/login");
+      return;
+    }
+    try {
+      if (isFavorite) {
+        await removeFavourite(id);
+        setIsFavorite(false);
+        toast.info("Removed from favourites.");
+      } else {
+        await addFavourite(id);
+        setIsFavorite(true);
+        toast.success("Added to favourites!");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update favourites.");
+    }
+  };
+
+  const handleSendEnquiry = async (e) => {
+    e.preventDefault();
+    if (!isAuthenticated) {
+      toast.info("Please login to send an enquiry.");
+      navigate("/login");
+      return;
+    }
+    if (!enquiryMsg.trim()) {
+      toast.error("Please enter your enquiry message.");
+      return;
+    }
+    try {
+      setSendingEnquiry(true);
+      await api.post("/user/enquiries", {
+        carId: id,
+        message: enquiryMsg.trim(),
+      });
+      setEnquiryMsg("");
+      await refreshDashboard();
+      toast.success("Enquiry sent to the seller!");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to send enquiry.");
+    } finally {
+      setSendingEnquiry(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="car-not-found">
+        <CarFront size={55} />
+        <h2>Loading Vehicle Details...</h2>
+      </div>
+    );
+  }
 
   if (!car) {
     return (
@@ -111,6 +235,12 @@ const CarDetail = () => {
 
         <span>/</span>
         <span>{car.brand}</span>
+        {car.categoryName && (
+          <>
+            <span>/</span>
+            <span>{car.categoryName}</span>
+          </>
+        )}
         <span>/</span>
         <span>{car.model}</span>
       </div>
@@ -136,7 +266,7 @@ const CarDetail = () => {
 
           <div className="car-detail-header-actions">
             <button
-              onClick={() => setIsFavorite(!isFavorite)}
+              onClick={handleToggleFavorite}
               className={isFavorite ? "favorite active" : "favorite"}
             >
               <Heart
@@ -149,7 +279,7 @@ const CarDetail = () => {
               className="share-button"
               onClick={() => {
                 navigator.clipboard?.writeText(window.location.href);
-                alert("Link copied!");
+                toast.success("Listing link copied!");
               }}
             >
               <Share2 size={19} />
@@ -355,7 +485,7 @@ const CarDetail = () => {
                 <strong>{car.registration}</strong>
               </div>
 
-              <button
+              {/* <button
                 className="contact-seller-btn"
                 onClick={() =>
                   window.location.href = `tel:${car.seller.phone}`
@@ -371,7 +501,24 @@ const CarDetail = () => {
               >
                 <MessageCircle size={18} />
                 WhatsApp Enquiry
-              </button>
+              </button> */}
+
+              <form onSubmit={handleSendEnquiry} style={{ marginTop: "14px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                <textarea
+                  rows={3}
+                  value={enquiryMsg}
+                  onChange={(e) => setEnquiryMsg(e.target.value)}
+                  placeholder="Send a direct enquiry to the seller..."
+                  style={{ width: "100%", boxSizing: "border-box", padding: "10px", borderRadius: "10px", border: "1px solid rgba(8,9,11,0.16)", fontFamily: "inherit" }}
+                />
+                <button
+                  type="submit"
+                  className="contact-seller-btn"
+                  disabled={sendingEnquiry}
+                >
+                  {sendingEnquiry ? "Sending..." : "Send Direct Enquiry"}
+                </button>
+              </form>
 
               <div className="safe-purchase">
                 <ShieldCheck size={18} />

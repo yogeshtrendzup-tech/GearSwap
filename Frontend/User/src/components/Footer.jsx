@@ -35,22 +35,6 @@ const Footer = () => {
           </p>
         </div>
 
-        <form
-          className="newsletter-form"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <input
-            type="email"
-            placeholder="Enter your email address"
-            aria-label="Email address"
-            required
-          />
-
-          <button type="submit">
-            Subscribe <ArrowRight size={18} />
-          </button>
-        </form>
-
       </div>
 
 

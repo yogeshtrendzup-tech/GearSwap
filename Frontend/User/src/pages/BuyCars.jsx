@@ -1,4 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
+import { toast } from "react-toastify";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
+import { useDashboard } from "../context/DashboardContext";
+import { DEFAULT_CAR_IMAGE } from "../utils/formatters";
+import CustomSelect from "../components/CustomSelect";
 import {
   Search,
   MapPin,
@@ -15,7 +21,7 @@ import {
 } from "lucide-react";
 
 import "./BuyCars.css";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 
 const carImages = [
   "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=900",
@@ -98,20 +104,112 @@ const formatPrice = (price) =>
   `₹ ${price.toLocaleString("en-IN")}`;
 
 function BuyCars() {
-  const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("All Locations");
-  const [sort, setSort] = useState("latest");
-  const [favorites, setFavorites] = useState([]);
-  const [selectedBrands, setSelectedBrands] = useState([]);
-  const [selectedBody, setSelectedBody] = useState("SUV");
+  const { isAuthenticated } = useAuth();
+  const { favourites, addFavourite, removeFavourite, refreshDashboard } = useDashboard();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const [contactCar, setContactCar] = useState(null);
+  const [enquiryMsg, setEnquiryMsg] = useState("");
+  const [sendingEnquiry, setSendingEnquiry] = useState(false);
+
+  const [categories, setCategories] = useState([]);
+  const [liveCars, setLiveCars] = useState([]);
+  const [loadingCars, setLoadingCars] = useState(true);
+  const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1 });
+
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [location, setLocation] = useState(() => searchParams.get("city") || "All Locations");
+  const [sort, setSort] = useState(() => searchParams.get("sort") || "latest");
+  const [selectedBrands, setSelectedBrands] = useState(() =>
+    searchParams.get("brand") ? searchParams.get("brand").split(",").filter(Boolean) : []
+  );
+  const [selectedCategories, setSelectedCategories] = useState(() =>
+    searchParams.get("categories") ? searchParams.get("categories").split(",").filter(Boolean) : []
+  );
+  const [page, setPage] = useState(() => Math.max(1, parseInt(searchParams.get("page"), 10) || 1));
   const [mobileFilters, setMobileFilters] = useState(false);
 
-  const [filters, setFilters] = useState({
-    minPrice: "",
-    maxPrice: "",
-    fuel: "",
-    transmission: "",
-  });
+  const [filters, setFilters] = useState(() => ({
+    minPrice: searchParams.get("minPrice") || "",
+    maxPrice: searchParams.get("maxPrice") || "",
+    fuel: searchParams.get("fuel") || "",
+    transmission: searchParams.get("transmission") || "",
+    year: searchParams.get("year") || "",
+  }));
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/categories")
+      .then((res) => {
+        if (active) setCategories(res.data?.categories || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingCars(true);
+
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", "12");
+    if (sort) params.set("sort", sort);
+    if (search.trim()) params.set("search", search.trim());
+    if (location && location !== "All Locations") params.set("city", location);
+    if (selectedBrands.length > 0) params.set("brand", selectedBrands.join(","));
+    if (selectedCategories.length > 0) params.set("categories", selectedCategories.join(","));
+    if (filters.minPrice) params.set("minPrice", filters.minPrice);
+    if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
+    if (filters.fuel) params.set("fuel", filters.fuel);
+    if (filters.transmission) params.set("transmission", filters.transmission);
+    if (filters.year) params.set("year", filters.year);
+
+    setSearchParams(params, { replace: true });
+
+    api
+      .get(`/cars?${params.toString()}`)
+      .then((res) => {
+        if (!active) return;
+        const mapped = (res.data?.cars || []).map((c) => ({
+          id: c._id,
+          name: c.name || `${c.brand} ${c.model}`,
+          year: c.year,
+          km: `${Number(c.km || 0).toLocaleString("en-IN")} km`,
+          fuel: c.fuel,
+          transmission: c.transmission,
+          location: c.city,
+          price: c.price,
+          image: c.images?.[0] || DEFAULT_CAR_IMAGE,
+          tag: c.category?.name || "Verified",
+          categoryName: c.category?.name || "",
+        }));
+        setLiveCars(mapped);
+        setPagination(res.data?.pagination || { total: mapped.length, page: 1, totalPages: 1 });
+      })
+      .catch(() => {
+        if (active) {
+          setLiveCars([]);
+          setPagination({ total: 0, page: 1, totalPages: 1 });
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingCars(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [page, sort, search, location, selectedBrands, selectedCategories, filters, setSearchParams]);
+
+  const favorites = useMemo(
+    () => (favourites || []).map((f) => f._id),
+    [favourites]
+  );
 
   const [openSections, setOpenSections] = useState({
     budget: true,
@@ -124,6 +222,43 @@ function BuyCars() {
     km: false,
   });
 
+  const handleOpenContactModal = (car) => {
+    if (!isAuthenticated) {
+      toast.info("Please login to contact the seller.");
+      navigate("/login");
+      return;
+    }
+    setContactCar(car);
+    setEnquiryMsg(
+      `Hi, I am interested in your ${car.year} ${car.name} listed at ${formatPrice(car.price)}. Is it still available?`
+    );
+  };
+
+  const handleSendQuickEnquiry = async (e) => {
+    e.preventDefault();
+    if (!contactCar) return;
+    if (!enquiryMsg.trim()) {
+      toast.error("Please enter your enquiry message.");
+      return;
+    }
+
+    try {
+      setSendingEnquiry(true);
+      await api.post("/user/enquiries", {
+        carId: contactCar.id,
+        message: enquiryMsg.trim(),
+      });
+      await refreshDashboard();
+      toast.success("Enquiry sent to the seller!");
+      setContactCar(null);
+      setEnquiryMsg("");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to send enquiry.");
+    } finally {
+      setSendingEnquiry(false);
+    }
+  };
+
   const toggleSection = (section) => {
     setOpenSections((prev) => ({
       ...prev,
@@ -132,6 +267,7 @@ function BuyCars() {
   };
 
   const toggleBrand = (brand) => {
+    setPage(1);
     setSelectedBrands((prev) =>
       prev.includes(brand)
         ? prev.filter((item) => item !== brand)
@@ -139,78 +275,58 @@ function BuyCars() {
     );
   };
 
-  const toggleFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id]
+  const toggleCategory = (catId) => {
+    setPage(1);
+    setSelectedCategories((prev) =>
+      prev.includes(catId)
+        ? prev.filter((id) => id !== catId)
+        : [...prev, catId]
     );
   };
 
-  const filteredCars = useMemo(() => {
-    let result = [...carsData];
+  const activeFilterCount =
+    selectedCategories.length +
+    selectedBrands.length +
+    (location !== "All Locations" ? 1 : 0) +
+    (search.trim() ? 1 : 0) +
+    (filters.minPrice ? 1 : 0) +
+    (filters.maxPrice ? 1 : 0) +
+    (filters.fuel ? 1 : 0) +
+    (filters.transmission ? 1 : 0) +
+    (filters.year ? 1 : 0);
 
-    if (search.trim()) {
-      result = result.filter((car) =>
-        car.name.toLowerCase().includes(search.toLowerCase())
-      );
+  const toggleFavorite = async (id) => {
+    if (!isAuthenticated) {
+      toast.info("Please login to save cars to favourites.");
+      return;
     }
-
-    if (location !== "All Locations") {
-      result = result.filter((car) => car.location === location);
+    try {
+      if (favorites.includes(id)) {
+        await removeFavourite(id);
+        toast.info("Removed from favourites.");
+      } else {
+        await addFavourite(id);
+        toast.success("Added to favourites!");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not update favourites.");
     }
+  };
 
-    if (selectedBrands.length > 0) {
-      result = result.filter((car) =>
-        selectedBrands.some((brand) =>
-          car.name.toLowerCase().includes(brand.toLowerCase())
-        )
-      );
-    }
-
-    if (filters.minPrice) {
-      result = result.filter(
-        (car) => car.price >= Number(filters.minPrice)
-      );
-    }
-
-    if (filters.maxPrice) {
-      result = result.filter(
-        (car) => car.price <= Number(filters.maxPrice)
-      );
-    }
-
-    if (filters.fuel) {
-      result = result.filter((car) => car.fuel === filters.fuel);
-    }
-
-    if (filters.transmission) {
-      result = result.filter(
-        (car) => car.transmission === filters.transmission
-      );
-    }
-
-    if (sort === "low") {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sort === "high") {
-      result.sort((a, b) => b.price - a.price);
-    } else {
-      result.sort((a, b) => b.year - a.year);
-    }
-
-    return result;
-  }, [search, location, selectedBrands, filters, sort]);
+  const filteredCars = liveCars;
 
   const clearFilters = () => {
     setSearch("");
     setLocation("All Locations");
     setSelectedBrands([]);
-    setSelectedBody("");
+    setSelectedCategories([]);
+    setPage(1);
     setFilters({
       minPrice: "",
       maxPrice: "",
       fuel: "",
       transmission: "",
+      year: "",
     });
   };
 
@@ -233,7 +349,7 @@ function BuyCars() {
       <div className="filter-top">
         <h3>
           <SlidersHorizontal size={21} />
-          Filters
+          Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
         </h3>
 
         <button onClick={clearFilters}>Clear All</button>
@@ -292,20 +408,19 @@ function BuyCars() {
       </div>
 
       <div className="filter-section">
-        <SectionHeader title="Body Type" section="body" />
+        <SectionHeader title="Car Category" section="body" />
 
         {openSections.body && (
           <div className="body-type-options">
-            {["SUV", "Sedan", "Hatchback", "MUV"].map((body) => (
+            {categories.map((cat) => (
               <button
-                key={body}
-                className={selectedBody === body ? "active" : ""}
-                onClick={() =>
-                  setSelectedBody(selectedBody === body ? "" : body)
-                }
+                type="button"
+                key={cat._id}
+                className={selectedCategories.includes(cat._id) ? "active" : ""}
+                onClick={() => toggleCategory(cat._id)}
               >
                 <CarFront size={22} />
-                <span>{body}</span>
+                <span>{cat.name}</span>
               </button>
             ))}
           </div>
@@ -395,16 +510,24 @@ function BuyCars() {
 
             <div className="buy-location">
               <MapPin size={19} />
-              <select
+              <CustomSelect
+                compact
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
-              >
-                <option>All Locations</option>
-                <option>Delhi</option>
-                <option>Mumbai</option>
-                <option>Bangalore</option>
-                <option>Chandigarh</option>
-              </select>
+                onChange={(val) => {
+                  setLocation(val);
+                  setPage(1);
+                }}
+                options={[
+                  "All Locations",
+                  "New Delhi",
+                  "Delhi",
+                  "Mumbai",
+                  "Bangalore",
+                  "Chandigarh",
+                  "Gurgaon",
+                  "Noida",
+                ]}
+              />
             </div>
 
             <button className="buy-search-btn">
@@ -421,7 +544,7 @@ function BuyCars() {
         <main className="buy-listings">
           <div className="buy-listings-header">
             <div>
-              <h2>{filteredCars.length} Cars Found</h2>
+              <h2>{pagination.total} Cars Found</h2>
               <p>Explore cars that match your preferences</p>
             </div>
 
@@ -436,19 +559,29 @@ function BuyCars() {
 
               <label>Sort By:</label>
 
-              <select
+              <CustomSelect
+                compact
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="latest">Recently Listed</option>
-                <option value="low">Price: Low to High</option>
-                <option value="high">Price: High to Low</option>
-              </select>
+                onChange={(val) => {
+                  setSort(val);
+                  setPage(1);
+                }}
+                options={[
+                  { value: "latest", label: "Recently Listed" },
+                  { value: "low", label: "Price: Low to High" },
+                  { value: "high", label: "Price: High to Low" },
+                ]}
+              />
             </div>
           </div>
 
           <div className="buy-car-grid">
-            {filteredCars.length > 0 ? (
+            {loadingCars ? (
+              <div className="no-cars-found">
+                <CarFront size={40} />
+                <h3>Loading Active Cars...</h3>
+              </div>
+            ) : filteredCars.length > 0 ? (
               filteredCars.map((car) => (
                 <article className="buy-car-card" key={car.id}>
                   <div className="buy-car-image">
@@ -523,7 +656,11 @@ function BuyCars() {
                         View Details
                       </Link>
 
-                      <button className="contact-seller-btn">
+                      <button
+                        type="button"
+                        className="contact-seller-btn"
+                        onClick={() => handleOpenContactModal(car)}
+                      >
                         Contact Seller
                       </button>
                     </div>
@@ -539,8 +676,88 @@ function BuyCars() {
               </div>
             )}
           </div>
+
+          {pagination.totalPages > 1 && (
+            <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "24px" }}>
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #ddd", background: "#fff", cursor: "pointer" }}
+              >
+                Previous
+              </button>
+              <span style={{ alignSelf: "center", fontWeight: 600 }}>
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= pagination.totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #ddd", background: "#fff", cursor: "pointer" }}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </main>
       </section>
+
+      {contactCar && (
+        <div
+          className="buy-contact-overlay"
+          onClick={() => !sendingEnquiry && setContactCar(null)}
+        >
+          <div
+            className="buy-contact-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="buy-contact-head">
+              <div>
+                <h3>Contact Seller</h3>
+                <p>
+                  {contactCar.name} ({contactCar.year}) • {contactCar.location}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="buy-contact-close"
+                onClick={() => setContactCar(null)}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendQuickEnquiry} className="buy-contact-form">
+              <textarea
+                rows={4}
+                value={enquiryMsg}
+                onChange={(e) => setEnquiryMsg(e.target.value)}
+                placeholder="Write your message to the seller..."
+                required
+              />
+              <div className="buy-contact-actions">
+                <button
+                  type="button"
+                  className="buy-contact-cancel"
+                  onClick={() => setContactCar(null)}
+                  disabled={sendingEnquiry}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="buy-contact-submit"
+                  disabled={sendingEnquiry}
+                >
+                  {sendingEnquiry ? "Sending..." : "Send Enquiry"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

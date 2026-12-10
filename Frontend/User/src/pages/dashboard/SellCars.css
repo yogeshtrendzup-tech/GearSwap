@@ -1,0 +1,314 @@
+.gs-sell-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.gs-sell-card {
+  background: #ffffff;
+  border: 1px solid rgba(8, 9, 11, 0.08);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 6px 20px rgba(8, 9, 11, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.gs-sell-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(8, 9, 11, 0.08);
+}
+
+.gs-sell-section:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.gs-sell-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #08090b;
+}
+
+.gs-sell-section-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.gs-sell-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gs-sell-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gs-sell-full {
+  grid-column: 1 / -1;
+}
+
+.gs-sell-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #08090b;
+}
+
+.gs-sell-field input,
+.gs-sell-field select,
+.gs-sell-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(8, 9, 11, 0.14);
+  background: #faf9f6;
+  font-family: inherit;
+  font-size: 14px;
+  color: #08090b;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.gs-sell-field input:focus,
+.gs-sell-field select:focus,
+.gs-sell-field textarea:focus {
+  border-color: #08090b;
+  background: #ffffff;
+}
+
+.gs-sell-icon-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(8, 9, 11, 0.14);
+  background: #faf9f6;
+  color: #555752;
+}
+
+.gs-sell-icon-input:focus-within {
+  border-color: #08090b;
+  background: #ffffff;
+}
+
+.gs-sell-icon-input input {
+  border: none;
+  padding: 11px 0;
+  background: transparent;
+}
+
+.gs-upload-zone {
+  border: 2px dashed rgba(8, 9, 11, 0.22);
+  border-radius: 16px;
+  padding: 30px 20px;
+  background: #faf9f6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #08090b;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.gs-upload-zone:hover {
+  border-color: #08090b;
+  background: rgba(255, 201, 0, 0.08);
+}
+
+.gs-upload-zone span {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.gs-upload-zone small {
+  font-size: 12.5px;
+  color: #666862;
+}
+
+.gs-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gs-preview-item {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 120px;
+  border: 1px solid rgba(8, 9, 11, 0.12);
+}
+
+.gs-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gs-remove-img {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(8, 9, 11, 0.8);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gs-cover-tag {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffc900;
+  color: #08090b;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.gs-sell-submit-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.gs-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.gs-spin {
+  animation: gsSpin 0.9s linear infinite;
+}
+
+@keyframes gsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .gs-sell-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gs-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Listing Credit Banner */
+.gs-credit-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #08090b;
+  color: #f5f3ef;
+  border: 1px solid rgba(255, 201, 0, 0.35);
+}
+
+.gs-credit-banner.gs-credit-empty {
+  border-color: #ef4444;
+}
+
+.gs-credit-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gs-credit-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(255, 201, 0, 0.16);
+  color: #ffc900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gs-credit-empty .gs-credit-icon {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+.gs-credit-banner h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.gs-credit-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #d4d4d8;
+}
+
+.gs-credit-counts strong {
+  color: #ffc900;
+}
+
+.gs-credit-warn {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #fca5a5;
+}
+
+.gs-credit-buy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #ffc900;
+  color: #08090b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gs-credit-buy-btn:hover {
+  background: #e6b500;
+}
+
+@media (max-width: 768px) {
+  .gs-credit-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gs-credit-buy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -5,12 +5,28 @@ import cookieParser from "cookie-parser";
 
 import connectDB from "./config/db.js";
 import adminRouter from "./Routes/adminRoute.js";
+import userRouter from "./Routes/userRoute.js";
+import carRouter from "./Routes/carRoute.js";
+import enquiryRouter from "./Routes/enquiryRoute.js";
+import notificationRouter from "./Routes/notificationRoute.js";
+import contactRouter from "./Routes/contactRoute.js";
+import categoryRouter from "./Routes/categoryRoute.js";
+import paymentRouter from "./Routes/paymentRoute.js";
+import { ensureDefaultPackageAndUserCredits } from "./utils/creditHelpers.js";
 
 dotenv.config();
 
 const app = express();
 
-app.use(express.json());
+app.use(
+  express.json({
+    verify: (req, res, buf) => {
+      if (req.originalUrl?.startsWith("/api/payment/webhook")) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
 
 // Cookie Parser
 app.use(cookieParser());
@@ -51,6 +67,13 @@ app.use(async (req, res, next) => {
 
 // API Routes
 app.use("/api/admin", adminRouter);
+app.use("/api/user", userRouter);
+app.use("/api/cars", carRouter);
+app.use("/api/enquiries", enquiryRouter);
+app.use("/api/notifications", notificationRouter);
+app.use("/api/contact", contactRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/payment", paymentRouter);
 
 // Test Route
 app.get("/", (req, res) => {
@@ -60,10 +83,38 @@ app.get("/", (req, res) => {
     });
 });
 
+// Global Error Handler (Multer, JSON parse, unexpected errors)
+app.use((err, req, res, next) => {
+    if (err?.name === "MulterError") {
+        return res.status(400).json({
+            success: false,
+            message: err.message || "File upload error"
+        });
+    }
+    if (err?.message === "Only image files are allowed") {
+        return res.status(400).json({
+            success: false,
+            message: err.message
+        });
+    }
+    console.error("Unhandled Server Error:", err?.message || err);
+    return res.status(err?.status || 500).json({
+        success: false,
+        message: process.env.NODE_ENV === "production"
+            ? "Internal Server Error"
+            : (err?.message || "Internal Server Error")
+    });
+});
+
 const PORT = process.env.PORT || 8000;
 
 if (!process.env.VERCEL) {
-    connectDB().then(() => {
+    connectDB().then(async () => {
+        try {
+            await ensureDefaultPackageAndUserCredits();
+        } catch (err) {
+            console.error("Default Package/Credits Init Error:", err.message);
+        }
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });

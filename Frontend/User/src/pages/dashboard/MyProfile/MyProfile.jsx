@@ -1,416 +1,448 @@
-import React, { useState, useRef } from "react";
-
+import React, { useState, useRef, useEffect } from "react";
 import {
   UserRound,
   Mail,
   Phone,
   MapPin,
-  CalendarDays,
   Camera,
   Pencil,
   Save,
   X,
   ShieldCheck,
   CheckCircle,
+  KeyRound,
+  HelpCircle,
 } from "lucide-react";
-
+import { toast } from "react-toastify";
+import { useAuth } from "../../../context/AuthContext";
+import { DEFAULT_AVATAR } from "../../../utils/formatters";
+import { SECURITY_QUESTIONS } from "../../../utils/securityQuestions";
+import CustomSelect from "../../../components/CustomSelect";
 import "./MyProfile.css";
 
 const MyProfile = () => {
+  const { user, updateUserProfile, uploadAvatar, updateSecurityQuestion } = useAuth();
   const fileInputRef = useRef(null);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [profileImage, setProfileImage] = useState(
-    "https://i.pravatar.cc/300?img=12"
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingSecurity, setSavingSecurity] = useState(false);
+
+  const [avatarPreview, setAvatarPreview] = useState(
+    user?.avatar || DEFAULT_AVATAR
   );
 
-  const [profile, setProfile] = useState({
-    name: "Rahul Verma",
-    email: "rahul@gmail.com",
-    phone: "+91 9876543210",
-    gender: "Male",
-    dob: "2000-05-15",
-    address: "Sector 12, Dwarka",
-    city: "New Delhi",
-    state: "Delhi",
-    pincode: "110075",
-    about: "Car enthusiast and GearSwap member.",
+  const [formData, setFormData] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+    city: user?.city || "",
+    address: user?.address || "",
+    bio: user?.bio || "",
   });
 
-  const [formData, setFormData] = useState(profile);
+  const [securityForm, setSecurityForm] = useState({
+    securityQuestion: user?.securityQuestion || "",
+    securityAnswer: "",
+  });
 
-  // HANDLE INPUT CHANGE
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        city: user.city || "",
+        address: user.address || "",
+        bio: user.bio || "",
+      });
+      setAvatarPreview(user.avatar || DEFAULT_AVATAR);
+      setSecurityForm((prev) => ({
+        ...prev,
+        securityQuestion: user.securityQuestion || prev.securityQuestion,
+      }));
+    }
+  }, [user]);
+
+  const [errors, setErrors] = useState({});
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
-  // HANDLE PROFILE IMAGE
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image.");
+      toast.error("Please select a valid image file.");
       return;
     }
 
-    const imageUrl = URL.createObjectURL(file);
-    setProfileImage(imageUrl);
+    try {
+      setUploadingAvatar(true);
+      const updated = await uploadAvatar(file);
+      setAvatarPreview(updated.avatar || DEFAULT_AVATAR);
+      toast.success("Profile photo updated!");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to upload profile image."
+      );
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
   };
 
-  // EDIT PROFILE
-  const handleEdit = () => {
-    setFormData(profile);
-    setIsEditing(true);
+  const validateProfile = () => {
+    const nextErrors = {};
+    if (!formData.name.trim()) nextErrors.name = "Full name is required.";
+    if (!formData.email.trim()) {
+      nextErrors.email = "Email address is required.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+    if (!formData.phone.trim()) nextErrors.phone = "Mobile number is required.";
+    if (!formData.city.trim()) nextErrors.city = "City / location is required.";
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
-  // SAVE PROFILE
-  const handleSave = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
+    if (!validateProfile()) {
+      toast.error("Please fix the highlighted profile fields.");
+      return;
+    }
 
-    setProfile(formData);
-    setIsEditing(false);
-
-    alert("Profile updated successfully!");
+    try {
+      setSavingProfile(true);
+      await updateUserProfile(formData);
+      setIsEditing(false);
+      toast.success("Profile updated successfully!");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update profile."
+      );
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
-  // CANCEL EDIT
-  const handleCancel = () => {
-    setFormData(profile);
+  const handleCancelEdit = () => {
+    setFormData({
+      name: user?.name || "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+      city: user?.city || "",
+      address: user?.address || "",
+      bio: user?.bio || "",
+    });
+    setErrors({});
     setIsEditing(false);
+  };
+
+  const handleSecuritySubmit = async (e) => {
+    e.preventDefault();
+    if (!securityForm.securityQuestion || !securityForm.securityAnswer.trim()) {
+      toast.error("Please select a security question and enter an answer.");
+      return;
+    }
+
+    try {
+      setSavingSecurity(true);
+      await updateSecurityQuestion({
+        securityQuestion: securityForm.securityQuestion,
+        securityAnswer: securityForm.securityAnswer.trim(),
+      });
+      setSecurityForm((prev) => ({ ...prev, securityAnswer: "" }));
+      toast.success("Security question updated successfully!");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update security question."
+      );
+    } finally {
+      setSavingSecurity(false);
+    }
   };
 
   return (
-    <div className="my-profile-page">
-
-      {/* PAGE HEADER */}
-      <div className="profile-page-header">
+    <div className="gs-profile-page">
+      <div className="gs-page-head">
         <div>
           <h1>My Profile</h1>
           <p>
-            Manage your personal information and account details.
+            Manage your personal details, contact information, and account
+            security.
           </p>
         </div>
 
         {!isEditing && (
           <button
-            className="edit-profile-btn"
-            onClick={handleEdit}
+            type="button"
+            className="gs-primary-btn"
+            onClick={() => setIsEditing(true)}
           >
-            <Pencil size={18} />
+            <Pencil size={17} />
             Edit Profile
           </button>
         )}
       </div>
 
-      <div className="profile-layout">
-
+      <div className="gs-profile-grid">
         {/* LEFT PROFILE CARD */}
-        <div className="profile-sidebar-card">
+        <aside className="gs-profile-card">
+          <div className="gs-profile-cover" />
+          <div className="gs-profile-avatar-wrap">
+            <img src={avatarPreview} alt={formData.name || "Profile"} />
+            <button
+              type="button"
+              className="gs-avatar-upload-btn"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadingAvatar}
+              title="Change profile photo"
+              aria-label="Change profile photo"
+            >
+              <Camera size={16} />
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              hidden
+            />
+          </div>
 
-          <div className="profile-cover"></div>
-
-          <div className="profile-avatar-section">
-
-            <div className="profile-avatar-wrapper">
-
-              <img
-                src={profileImage}
-                alt="Profile"
-                className="profile-avatar"
-              />
-
-              {isEditing && (
-                <button
-                  className="profile-camera-btn"
-                  type="button"
-                  onClick={() => fileInputRef.current.click()}
-                >
-                  <Camera size={17} />
-                </button>
-              )}
-
-              <input
-                type="file"
-                accept="image/*"
-                ref={fileInputRef}
-                onChange={handleImageChange}
-                hidden
-              />
-
-            </div>
-
-            <h2>{profile.name}</h2>
-
-            <p>{profile.email}</p>
-
-            <span className="profile-verified">
-              <ShieldCheck size={15} />
-              Verified User
+          <div className="gs-profile-summary">
+            <h2>{user?.name || formData.name}</h2>
+            <p className="gs-profile-city">
+              <MapPin size={14} /> {user?.city || formData.city || "India"}
+            </p>
+            <span className="gs-verified-pill">
+              <CheckCircle size={13} /> Verified GearSwap Member
             </span>
 
+            {formData.bio && <p className="gs-profile-bio">{formData.bio}</p>}
           </div>
 
-          <div className="profile-sidebar-info">
-
+          <div className="gs-profile-quick-info">
             <div>
-              <span>Member Since</span>
-              <strong>November 2026</strong>
+              <Mail size={15} />
+              <span>{user?.email || formData.email}</span>
             </div>
-
             <div>
-              <span>Account Status</span>
-              <strong className="account-active">
-                <CheckCircle size={15} />
-                Active
-              </strong>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* RIGHT PROFILE FORM */}
-        <div className="profile-details-card">
-
-          <div className="profile-details-header">
-            <div>
-              <h2>Personal Information</h2>
-              <p>
-                Update your personal details below.
-              </p>
+              <Phone size={15} />
+              <span>{user?.phone || formData.phone || "Not added"}</span>
             </div>
           </div>
+        </aside>
 
-          <form onSubmit={handleSave}>
+        {/* RIGHT FORMS */}
+        <div className="gs-profile-forms">
+          <form className="gs-profile-panel" onSubmit={handleSaveProfile}>
+            <div className="gs-panel-title-row">
+              <div>
+                <h3>Personal Information</h3>
+                <p>Keep your contact details accurate for buyers & sellers.</p>
+              </div>
+              {isEditing && (
+                <span className="gs-editing-badge">Editing Mode</span>
+              )}
+            </div>
 
-            {/* PERSONAL INFORMATION */}
-            <div className="profile-form-section">
-
-              <h3>Basic Information</h3>
-
-              <div className="profile-form-grid">
-
-                {/* FULL NAME */}
-                <div className="profile-form-group">
-                  <label>Full Name</label>
-
-                  <div className="profile-input-wrapper">
-                    {/* <UserRound size={18} /> */}
-
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                      placeholder="Enter your full name"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* EMAIL */}
-                <div className="profile-form-group">
-                  <label>Email Address</label>
-
-                  <div className="profile-input-wrapper">
-                    {/* <Mail size={18} /> */}
-
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                      placeholder="Enter your email"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* PHONE */}
-                <div className="profile-form-group">
-                  <label>Phone Number</label>
-
-                  <div className="profile-input-wrapper">
-                    {/* <Phone size={18} /> */}
-
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                      placeholder="Enter phone number"
-                    />
-                  </div>
-                </div>
-
-                {/* DATE OF BIRTH */}
-                <div className="profile-form-group">
-                  <label>Date of Birth</label>
-
-                  <div className="profile-input-wrapper">
-                    {/* <CalendarDays size={18} />   */}
-
-                    <input
-                      type="date"
-                      name="dob"
-                      value={formData.dob}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                </div>
-
-                {/* GENDER */}
-                <div className="profile-form-group">
-                  <label>Gender</label>
-
-                  <select
-                    name="gender"
-                    value={formData.gender}
+            <div className="gs-form-grid">
+              <div className="gs-field">
+                <label htmlFor="profile-name">Full Name</label>
+                <div className="gs-input-box">
+                  <UserRound size={17} />
+                  <input
+                    id="profile-name"
+                    name="name"
+                    type="text"
+                    value={formData.name}
                     onChange={handleChange}
                     disabled={!isEditing}
-                  >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                    <option value="Prefer not to say">
-                      Prefer not to say
-                    </option>
-                  </select>
+                    placeholder="Enter full name"
+                  />
                 </div>
-
+                {errors.name && <span className="gs-err">{errors.name}</span>}
               </div>
-            </div>
 
-            {/* ADDRESS INFORMATION */}
-            <div className="profile-form-section">
-
-              <h3>Address Information</h3>
-
-              <div className="profile-form-grid">
-
-                {/* ADDRESS */}
-                <div className="profile-form-group full-width">
-                  <label>Street Address</label>
-
-                  <div className="profile-input-wrapper">
-                    {/* <MapPin size={18} />   */}
-
-                    <input
-                      type="text"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                      placeholder="Enter your address"
-                    />
-                  </div>
-                </div>
-
-                {/* CITY */}
-                <div className="profile-form-group">
-                  <label>City</label>
-
+              <div className="gs-field">
+                <label htmlFor="profile-email">Email Address</label>
+                <div className="gs-input-box">
+                  <Mail size={17} />
                   <input
-                    type="text"
+                    id="profile-email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                    placeholder="Enter email address"
+                  />
+                </div>
+                {errors.email && <span className="gs-err">{errors.email}</span>}
+              </div>
+
+              <div className="gs-field">
+                <label htmlFor="profile-phone">Mobile Number</label>
+                <div className="gs-input-box">
+                  <Phone size={17} />
+                  <input
+                    id="profile-phone"
+                    name="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                    placeholder="+91 9876543210"
+                  />
+                </div>
+                {errors.phone && <span className="gs-err">{errors.phone}</span>}
+              </div>
+
+              <div className="gs-field">
+                <label htmlFor="profile-city">City / Location</label>
+                <div className="gs-input-box">
+                  <MapPin size={17} />
+                  <input
+                    id="profile-city"
                     name="city"
+                    type="text"
                     value={formData.city}
                     onChange={handleChange}
                     disabled={!isEditing}
-                    placeholder="Enter city"
+                    placeholder="Enter your city"
                   />
                 </div>
+                {errors.city && <span className="gs-err">{errors.city}</span>}
+              </div>
 
-                {/* STATE */}
-                <div className="profile-form-group">
-                  <label>State</label>
-
+              <div className="gs-field gs-field-full">
+                <label htmlFor="profile-address">Address</label>
+                <div className="gs-input-box">
+                  <MapPin size={17} />
                   <input
+                    id="profile-address"
+                    name="address"
                     type="text"
-                    name="state"
-                    value={formData.state}
+                    value={formData.address}
                     onChange={handleChange}
                     disabled={!isEditing}
-                    placeholder="Enter state"
+                    placeholder="Street / Sector"
                   />
                 </div>
+              </div>
 
-                {/* PINCODE */}
-                <div className="profile-form-group">
-                  <label>PIN Code</label>
-
-                  <input
-                    type="text"
-                    name="pincode"
-                    value={formData.pincode}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                    placeholder="Enter PIN code"
-                    maxLength={6}
-                  />
-                </div>
-
+              <div className="gs-field gs-field-full">
+                <label htmlFor="profile-bio">About Me</label>
+                <textarea
+                  id="profile-bio"
+                  name="bio"
+                  rows={3}
+                  value={formData.bio}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  placeholder="Tell buyers or sellers a little about yourself"
+                />
               </div>
             </div>
 
-            {/* ABOUT */}
-            <div className="profile-form-section">
+            {isEditing && (
+              <div className="gs-form-actions">
+                <button
+                  type="button"
+                  className="gs-secondary-btn"
+                  onClick={handleCancelEdit}
+                  disabled={savingProfile}
+                >
+                  <X size={16} />
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="gs-primary-btn"
+                  disabled={savingProfile}
+                >
+                  <Save size={16} />
+                  {savingProfile ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            )}
+          </form>
 
-              <h3>About Me</h3>
+          {/* ACCOUNT RECOVERY SECURITY QUESTION */}
+          <form className="gs-profile-panel" onSubmit={handleSecuritySubmit}>
+            <div className="gs-panel-title-row">
+              <div>
+                <h3>Account Recovery Security Question</h3>
+                <p>
+                  {user?.hasSecurityQuestion
+                    ? "Update your security question used for password recovery."
+                    : "Set a security question so you can recover your account via Forgot Password."}
+                </p>
+              </div>
+              <span className="gs-editing-badge">
+                {user?.hasSecurityQuestion ? "Configured" : "Not Set"}
+              </span>
+            </div>
 
-              <div className="profile-form-group">
-                <label>About</label>
-
-                <textarea
-                  name="about"
-                  value={formData.about}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                  placeholder="Tell us something about yourself..."
-                  rows={4}
+            <div className="gs-form-grid">
+              <div className="gs-field gs-field-full">
+                <label htmlFor="sec-question">Security Question</label>
+                <CustomSelect
+                  id="sec-question"
+                  value={securityForm.securityQuestion}
+                  onChange={(val) =>
+                    setSecurityForm((p) => ({
+                      ...p,
+                      securityQuestion: val,
+                    }))
+                  }
+                  options={SECURITY_QUESTIONS}
+                  placeholder="Select a security question"
                 />
               </div>
 
+              <div className="gs-field gs-field-full">
+                <label htmlFor="sec-answer">Security Answer</label>
+                <div className="gs-input-box">
+                  <KeyRound size={17} />
+                  <input
+                    id="sec-answer"
+                    type="text"
+                    value={securityForm.securityAnswer}
+                    onChange={(e) =>
+                      setSecurityForm((p) => ({
+                        ...p,
+                        securityAnswer: e.target.value,
+                      }))
+                    }
+                    placeholder="Enter new security answer"
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* FORM ACTIONS */}
-            {isEditing && (
-              <div className="profile-form-actions">
-
-                <button
-                  type="button"
-                  className="cancel-profile-btn"
-                  onClick={handleCancel}
-                >
-                  <X size={18} />
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="save-profile-btn"
-                >
-                  <Save size={18} />
-                  Save Changes
-                </button>
-
-              </div>
-            )}
-
+            <div className="gs-form-actions">
+              <button
+                type="submit"
+                className="gs-dark-btn"
+                disabled={savingSecurity}
+              >
+                <ShieldCheck size={15} />
+                {savingSecurity ? "Saving..." : "Save Security Question"}
+              </button>
+            </div>
           </form>
-
         </div>
-
       </div>
     </div>
   );
