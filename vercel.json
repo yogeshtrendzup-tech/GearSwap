@@ -1,25 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "npm run install:all",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "services": {
+    "backend": {
+      "root": "Backend",
+      "framework": "express",
+      "entrypoint": "server.js"
+    },
+    "admin": {
+      "root": "Frontend/Admin",
+      "framework": "vite"
+    },
+    "user": {
+      "root": "Frontend/User",
+      "framework": "vite"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.js"
+      "destination": { "service": "backend" }
     },
     {
       "source": "/admin",
-      "destination": "/admin/index.html"
+      "destination": { "service": "admin" }
     },
     {
-      "source": "/admin/((?!assets/|.*\\..*).*)",
-      "destination": "/admin/index.html"
+      "source": "/admin/(.*)",
+      "destination": { "service": "admin" }
     },
     {
-      "source": "/((?!api/|admin/|assets/|.*\\..*).*)",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": { "service": "user" }
     }
   ]
 }

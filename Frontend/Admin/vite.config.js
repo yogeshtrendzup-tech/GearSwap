@@ -5,7 +5,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: "/admin/",
   plugins: [react()],
-   server: {
+  build: {
+    outDir: "dist/admin",
+    emptyOutDir: true,
+  },
+  server: {
     host: "0.0.0.0",
     port: 5174,
     strictPort: true,
