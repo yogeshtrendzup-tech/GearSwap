@@ -213,7 +213,7 @@ const ManageCars = () => {
                   "https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?w=600"
                 }
                 alt={car.name}
-                style={{ width: "100%", height: "180px", objectFit: "cover" }}
+                style={{ width: "100%", height: "180px", objectFit: "contain" , objectPosition : "center" }}
               />
               <div style={{ padding: "16px", flex: 1, display: "flex", flexDirection: "column", gap: "8px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
