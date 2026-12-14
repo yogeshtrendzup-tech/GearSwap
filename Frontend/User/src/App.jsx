@@ -21,7 +21,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import CarDetail from "./pages/CarDetails";
 import HelpCenter from "./pages/info/HelpCenter";
 import FAQ from "./pages/info/FAQ";
-import ContactSupport from "./pages/info/ContactSupport";
+
 import HowItWorks from "./pages/info/HowItWorks";
 import PrivacyPolicy from "./pages/info/PrivacyPolicy";
 import TermsAndConditions from "./pages/info/TermsAndConditions";
@@ -65,7 +65,7 @@ const AppLayout = () => {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="/faq" element={<FAQ />} />
-        <Route path="/contact-support" element={<ContactSupport />} />
+        
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
