@@ -92,6 +92,7 @@ const About = () => {
       <video
         className="about-hero-video"
         src={assest.video1}
+        preload="metadata"
         autoPlay
         muted
         loop

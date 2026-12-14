@@ -23,6 +23,16 @@ const contactSchema = new mongoose.Schema(
       required: [true, "Subject is required"],
       trim: true,
     },
+    category: {
+      type: String,
+      trim: true,
+      default: "General",
+    },
+    source: {
+      type: String,
+      enum: ["contact", "support"],
+      default: "contact",
+    },
     message: {
       type: String,
       required: [true, "Message is required"],

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -18,6 +19,15 @@ import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import CarDetail from "./pages/CarDetails";
+import HelpCenter from "./pages/info/HelpCenter";
+import FAQ from "./pages/info/FAQ";
+import ContactSupport from "./pages/info/ContactSupport";
+import HowItWorks from "./pages/info/HowItWorks";
+import PrivacyPolicy from "./pages/info/PrivacyPolicy";
+import TermsAndConditions from "./pages/info/TermsAndConditions";
+import CookiePolicy from "./pages/info/CookiePolicy";
+import Disclaimer from "./pages/info/Disclaimer";
+import NotFound from "./pages/info/NotFound";
 
 import Dashboard from "./pages/dashboard/Dashboard";
 import MyProfile from "./pages/dashboard/MyProfile/MyProfile";
@@ -30,6 +40,10 @@ import BuyCredits from "./pages/dashboard/BuyCredits/BuyCredits";
 
 const AppLayout = () => {
   const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   // Hide public Navbar and Footer on all /user/* dashboard routes
   const isDashboard = location.pathname.startsWith("/user");
@@ -47,7 +61,16 @@ const AppLayout = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/car/:id" element={<CarDetail />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/help-center" element={<HelpCenter />} />
+        <Route path="/faq" element={<FAQ />} />
+        <Route path="/contact-support" element={<ContactSupport />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/cookie-policy" element={<CookiePolicy />} />
+        <Route path="/disclaimer" element={<Disclaimer />} />
 
         {/* Protected User Dashboard Routes */}
         <Route
@@ -68,6 +91,9 @@ const AppLayout = () => {
           <Route path="notifications" element={<Notifications />} />
           <Route path="buy-credits" element={<BuyCredits />} />
         </Route>
+
+        {/* 404 Fallback */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       {!isDashboard && <Footer />}

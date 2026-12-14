@@ -143,7 +143,19 @@ function BuyCars() {
     api
       .get("/categories")
       .then((res) => {
-        if (active) setCategories(res.data?.categories || []);
+        if (!active) return;
+        const cats = res.data?.categories || [];
+        setCategories(cats);
+
+        const categoryParam = searchParams.get("category");
+        if (categoryParam && !searchParams.get("categories")) {
+          const matched = cats.find(
+            (c) => c.name?.toLowerCase() === categoryParam.trim().toLowerCase()
+          );
+          if (matched) {
+            setSelectedCategories([matched._id]);
+          }
+        }
       })
       .catch(() => {});
     return () => {

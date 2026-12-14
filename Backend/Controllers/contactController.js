@@ -3,10 +3,12 @@ import Contact from "../Models/contactModel.js";
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// ================= PUBLIC: SUBMIT CONTACT FORM =================
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ================= PUBLIC: SUBMIT CONTACT / SUPPORT FORM =================
 export const submitContactForm = async (req, res) => {
   try {
-    const { name, email, phone, subject, message } = req.body;
+    const { name, email, phone, subject, category, source, message } = req.body;
 
     if (
       !name?.trim() ||
@@ -20,11 +22,20 @@ export const submitContactForm = async (req, res) => {
       });
     }
 
+    if (!EMAIL_REGEX.test(email.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address.",
+      });
+    }
+
     const contact = await Contact.create({
       name: name.trim(),
       email: email.toLowerCase().trim(),
       phone: phone?.trim() || "",
       subject: subject.trim(),
+      category: category?.trim() || "General",
+      source: source === "support" ? "support" : "contact",
       message: message.trim(),
     });
 

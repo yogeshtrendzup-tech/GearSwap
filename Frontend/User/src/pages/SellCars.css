@@ -578,7 +578,8 @@
   width: 130px;
   height: 90px;
   border-radius: 9px;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
   background: rgba(8, 9, 11, 0.08);
 }
 

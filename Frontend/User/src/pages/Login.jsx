@@ -30,7 +30,17 @@ const Login = () => {
   const redirectTo = location.state?.from?.pathname || "/user/dashboard";
   const googleBtnRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState("login");
+  const [activeTab, setActiveTab] = useState(() =>
+    location.pathname === "/register" ? "register" : "login"
+  );
+
+  useEffect(() => {
+    if (location.pathname === "/register") {
+      setActiveTab("register");
+    } else if (location.pathname === "/login") {
+      setActiveTab("login");
+    }
+  }, [location.pathname]);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 

@@ -1,183 +1,133 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   CarFront,
   Mail,
   Phone,
   MapPin,
-  ArrowRight,
   Heart,
   ShieldCheck,
-  Globe,
 } from "lucide-react";
-
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaTwitter,
-  FaLinkedinIn
-} from "react-icons/fa";
 
 import "./Footer.css";
 
 const Footer = () => {
   return (
     <footer className="footer">
-
-      {/* Newsletter Section */}
-
+      {/* Newsletter Header */}
       <div className="footer-newsletter">
-
         <div className="newsletter-content">
           <h2>Stay Updated with GearSwap</h2>
           <p>
-            Get the latest car deals, new listings and exclusive offers
-            directly in your inbox.
+            Discover verified cars, connect directly with buyers and sellers,
+            and manage your listings effortlessly.
           </p>
         </div>
-
       </div>
 
-
       {/* Main Footer */}
-
       <div className="footer-main">
-
         {/* Brand */}
-
         <div className="footer-brand">
-
-          <a href="/" className="footer-logo">
+          <Link to="/" className="footer-logo">
             <CarFront size={34} />
             <span>
               Gear<span>Swap</span>
             </span>
-          </a>
+          </Link>
 
           <p>
-            Your trusted destination for buying and selling cars.
-            Discover great deals, connect with genuine buyers and
-            sellers, and make your car journey easier.
+            Your trusted destination for buying and selling cars. Discover
+            great deals, connect with genuine buyers and sellers, and make your
+            car journey easier.
           </p>
 
-         <div className="footer-socials">
-
-  <a href="#" aria-label="Facebook">
-    <FaFacebookF size={19} />
-  </a>
-
-  <a href="#" aria-label="Instagram">
-    < FaInstagram size={19} />
-  </a>
-
-  <a href="#" aria-label="Twitter">
-    <FaTwitter size={19} />
-  </a>
-
-  <a href="#" aria-label="LinkedIn">
-    <FaLinkedinIn size={19} />
-  </a>
-
-</div>
-
-        </div>
-
-
-        {/* Quick Links */}
-
-        <div className="footer-column">
-
-          <h3>Quick Links</h3>
-
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/buy-cars">Buy Cars</a></li>
-            <li><a href="/sell-car">Sell Your Car</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/contact">Contact Us</a></li>
-          </ul>
-
-        </div>
-
-
-        {/* Car Categories */}
-
-        <div className="footer-column">
-
-          <h3>Car Categories</h3>
-
-          <ul>
-            <li><a href="/buy-cars?category=suv">SUV</a></li>
-            <li><a href="/buy-cars?category=sedan">Sedan</a></li>
-            <li><a href="/buy-cars?category=hatchback">Hatchback</a></li>
-            <li><a href="/buy-cars?category=luxury">Luxury Cars</a></li>
-            <li><a href="/buy-cars?category=electric">Electric Cars</a></li>
-          </ul>
-
-        </div>
-
-
-        {/* Support */}
-
-        <div className="footer-column">
-
-          <h3>Support</h3>
-
-          <ul>
-            <li><a href="/faq">FAQs</a></li>
-            <li><a href="/privacy-policy">Privacy Policy</a></li>
-            <li><a href="/terms">Terms & Conditions</a></li>
-            <li><a href="/help">Help Center</a></li>
-            <li><a href="/safety">Safety Tips</a></li>
-          </ul>
-
-        </div>
-
-
-        {/* Contact */}
-
-        <div className="footer-column footer-contact">
-
-          <h3>Get in Touch</h3>
-
-          <div className="contact-item">
-            <Mail size={18} />
-            <span>support@gearswap.com</span>
-          </div>
-
-          <div className="contact-item">
-            <Phone size={18} />
-            <span>+91 98765 43210</span>
-          </div>
-
-          <div className="contact-item">
-            <MapPin size={18} />
-            <span>New Delhi, India</span>
+          <div className="footer-contact-mini">
+            <div className="contact-item">
+              <Mail size={16} />
+              <span>support@gearswap.com</span>
+            </div>
+            <div className="contact-item">
+              <Phone size={16} />
+              <span>+91 98765 43210</span>
+            </div>
+            <div className="contact-item">
+              <MapPin size={16} />
+              <span>New Delhi, India</span>
+            </div>
           </div>
 
           <div className="footer-trust">
-            <ShieldCheck size={20} />
+            <ShieldCheck size={18} />
             <span>Safe & Trusted Marketplace</span>
           </div>
-
         </div>
 
+        {/* Company */}
+        <div className="footer-column">
+          <h3>Company</h3>
+          <ul>
+            <li><Link to="/about">About GearSwap</Link></li>
+            <li><Link to="/buy-cars">Buy Cars</Link></li>
+            <li><Link to="/sell-car">Sell Your Car</Link></li>
+            <li><Link to="/contact">Contact Us</Link></li>
+          </ul>
+        </div>
+
+        {/* Explore */}
+        <div className="footer-column">
+          <h3>Explore</h3>
+          <ul>
+            <li><Link to="/buy-cars">Browse All Cars</Link></li>
+            <li><Link to="/buy-cars?category=suv">SUV</Link></li>
+            <li><Link to="/buy-cars?category=sedan">Sedan</Link></li>
+            <li><Link to="/buy-cars?category=hatchback">Hatchback</Link></li>
+            <li><Link to="/buy-cars?category=luxury">Luxury Cars</Link></li>
+            <li><Link to="/buy-cars?category=electric">Electric Cars</Link></li>
+          </ul>
+        </div>
+
+        {/* Support */}
+        <div className="footer-column">
+          <h3>Support</h3>
+          <ul>
+            <li><Link to="/help-center">Help Center</Link></li>
+            <li><Link to="/faq">Frequently Asked Questions (FAQ)</Link></li>
+            <li><Link to="/contact">Contact Support</Link></li>
+            <li><Link to="/how-it-works">How It Works</Link></li>
+          </ul>
+        </div>
+
+        {/* Legal */}
+        <div className="footer-column">
+          <h3>Legal</h3>
+          <ul>
+            <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+            <li><Link to="/terms-and-conditions">Terms & Conditions</Link></li>
+            <li><Link to="/cookie-policy">Cookie Policy</Link></li>
+            <li><Link to="/disclaimer">Disclaimer</Link></li>
+          </ul>
+        </div>
+
+        {/* Account */}
+        <div className="footer-column">
+          <h3>Account</h3>
+          <ul>
+            <li><Link to="/login">Login</Link></li>
+            <li><Link to="/register">Create Account</Link></li>
+            <li><Link to="/user/dashboard">My Dashboard</Link></li>
+          </ul>
+        </div>
       </div>
 
-
       {/* Footer Bottom */}
-
       <div className="footer-bottom">
-
-        <p>
-          © {new Date().getFullYear()} GearSwap. All Rights Reserved.
-        </p>
+        <p>© {new Date().getFullYear()} GearSwap. All Rights Reserved.</p>
 
         <p className="footer-made">
           Made with <Heart size={15} fill="currentColor" /> for Car Lovers
         </p>
-
       </div>
-
     </footer>
   );
 };
